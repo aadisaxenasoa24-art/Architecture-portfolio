@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Khushi Vijay portfolio</title>
+<meta name="claude:search" content="An interior design portfolio made as an interactive magazine. Readers turn pages by dragging corners, swiping or using arrow keys, pull an exploded ceiling apart, lift a floor off a building and enlarge drawings. Muted blue, dark red and cream, with large serif titles and full-page renders. Also called a flipbook portfolio, lookbook or digital magazine.">
+<meta name="description" content="Khushi Vijay's interior design portfolio, as a magazine you can turn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="magazine.css">
+</head>
+<body>
+<main id="stage"><div id="shift"><div id="book"></div></div></main>
+<nav aria-label="Magazine">
+  <button id="prev" aria-label="Previous page">←</button>
+  <button data-go="5">Contents</button>
+  <button id="all">All pages</button>
+  <button data-go="45">Résumé</button>
+  <output id="count" aria-live="polite"></output>
+  <button id="next" aria-label="Next page">→</button>
+</nav>
+<dialog id="sheet" aria-label="All pages"><button class="x" aria-label="Close">Close</button><div id="thumbs"></div></dialog>
+<dialog id="view" aria-label="Drawing"><button class="x" aria-label="Close">Close</button><div class="pan"><img alt=""></div><p></p></dialog>
+<script src="vendor/page-flip.browser.js"></script>
+<script src="pages.js"></script>
+<script src="magazine.js"></script>
+</body>
+</html>
