@@ -130,13 +130,11 @@ nav output{min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
 .fab .zoom{left:var(--m);width:86cqw}
 .fab .zoom:nth-of-type(1){top:36cqw}.fab .zoom:nth-of-type(2){top:92cqw}
 .fab .cap{right:var(--m);bottom:3.6cqw}
-.wear h2{left:var(--m);top:9cqw;font-size:12.5cqw}
-.it b,.wear ol b{font:italic 400 4.4cqw/1 Bodoni;color:var(--red)}
-.it b{position:absolute;left:-1cqw;top:-1cqw}
-.i0{width:27cqw;left:7cqw;top:38cqw}.i1{width:24cqw;left:39cqw;top:47cqw}.i2{width:20cqw;right:8cqw;top:37cqw}
-.i3{width:36cqw;left:7cqw;top:70cqw}.i4{width:21cqw;right:9cqw;top:63cqw}.i5{width:43cqw;left:47cqw;top:88cqw}
-.wear ol{left:var(--m);bottom:9cqw;display:grid;gap:.5cqw;font:400 2.2cqw/1.3 Jost}
-.wear ol b{font-size:2.9cqw;margin-right:.6cqw}
+.ground h2{left:var(--m);top:9cqw;font-size:11.5cqw;color:var(--red)}
+.ground .zoom:nth-of-type(1){left:4cqw;right:4cqw;top:25cqw}.ground .zoom:nth-of-type(1) img{mix-blend-mode:multiply}
+.ground .body{left:var(--m);top:59cqw;width:72cqw}
+.ground .zoom:nth-of-type(2){left:var(--m);right:var(--m);top:76cqw}
+.ground .cap{right:var(--m);bottom:3.6cqw}
 
 /* restaurant */
 .look{background:var(--red);color:var(--pink)}
@@ -226,7 +224,7 @@ nav output{min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
 /* phones: one page at a time, reading sizes up */
 @container (max-width:460px){
   .pg .body,.note .body,.intro .body{font-size:3.4cqw;line-height:1.42}
-  .pg .cap,.pg .credit,.pg figcaption,.folio,.wear ol,.fabric li span{font-size:2.7cqw}
+  .pg .cap,.pg .credit,.pg figcaption,.folio,.fabric li span{font-size:2.7cqw}
   .intro .body{width:auto}.fab .body{font-size:2.7cqw;width:36cqw}
   .under dl,.register li,.cv li,.titlepage li,.year span{font-size:3.2cqw}
   .note .body{width:auto}.note .base{height:28cqw}.contents small,.year small,.stack li,.details figcaption{font-size:2.8cqw}.cv li b{font-size:3cqw}

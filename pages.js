@@ -129,11 +129,12 @@ add('fab', `
   ${cap('Plan and section A-A')}`);
 add('full', bleed('rn-shelf', 'Suspended shelves of material samples beside a terrazzo column') + cap('Suspended material display', 'on low'));
 
-add('wear', `
-  <h2>Furniture<br><i>and fittings</i></h2>
-  ${[['pouf-yellow', 'Stacked pouffe, in marigold'], ['pouf-teal', 'The same, in teal'], ['pouf-red', 'And in brick, best in pairs'], ['table', 'Worktable with cutting mat'], ['booth', 'Listening booth, hung from the ceiling'], ['bench', 'Shared bench, six stools']]
-    .map(([n], i) => `<div class="it i${i}">${img('cut-' + n)}<b>${i + 1}</b></div>`).join('')}
-  <ol>${['Stacked pouffe, marigold', 'Stacked pouffe, teal', 'Stacked pouffe, brick', 'Worktable, cutting mat', 'Curved booth', 'Shared bench, six stools'].map((t, i) => `<li><b>${i + 1}</b> ${t}</li>`).join('')}</ol>`);
+add('ground', `
+  <h2>Ground floor <i>plan</i></h2>
+  ${zoom('yc-plan', 'Ground floor plan on site')}
+  <p class="body">Exhibition, foyer, breakout lounge, fabrication lab and workshop line one side of a single corridor. The auditorium closes the far end.</p>
+  ${zoom('rn-display', 'Display and exhibition interior')}
+  ${cap('Display and exhibition space')}`);
 add('full', `<div class="bleed" role="img" aria-label="Media studio with red, yellow and teal pouffes" style="background-image:url(${src('rn-media')});background-position:26% 50%"></div>` + cap('Ground-floor media studio', 'on top'));
 
 /* ---------- 25–34  Restaurant ceilings ---------- */
