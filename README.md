@@ -9,6 +9,7 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 - `pages.js`: every page of the magazine, in reading order. Text, project order and résumé all live here.
 - `magazine.css`: the look. Sizes are in `cqw` (1% of the page width), so a page looks the same on any screen.
 - `magazine.js`: page turning, the drawing viewer, and the interactive pages.
+- `sizes.js`: picture proportions, written by `sizes.py`.
 - `assets/img`: drawings, renders and photographs, as WebP.
 - `vendor/page-flip.browser.js`: [StPageFlip](https://github.com/Nodlik/StPageFlip) 2.0.7, MIT licence.
 
@@ -16,7 +17,8 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 
 1. Put the images in `assets/img` as `.webp`.
 2. In `pages.js`, add the new pages with `add('class', 'html')`. Always add an even number, so spreads stay together.
-3. Update the page numbers in `SECTIONS`, the contents list and the year page.
+3. Run `python3 sizes.py` (needs Pillow), so drawings keep their true proportions.
+4. Update the page numbers in `SECTIONS` and the contents list, and the `data-go` numbers in `index.html` if the résumé moves.
 
 ## Credits
 
