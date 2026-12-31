@@ -9,11 +9,13 @@
   const pages = $$('.page', book);
 
   /* The stage is sized here; page type is set in cqw, so a page looks the same at any size. */
-  let limit;
+  let limit, want = null;   // want: the reader's own choice of one page or two
+  try { want = localStorage.getItem('pages'); } catch {}
   const fit = () => {
-    const w = innerWidth, h = innerHeight - $('nav').offsetHeight - 12, one = w / innerHeight < 1;
+    const w = innerWidth, h = innerHeight - $('nav').offsetHeight - 12, one = want ? want === '1' : w < 560 && w < innerHeight;   // two pages side by side, except on an upright phone
     const bw = one ? Math.min(w - 24, (h - 16) * .75) : Math.min(w * .95, (h - 28) * 1.5, 1560);
     shift.style.width = bw + 'px';
+    { const b = $('#spread'); b.classList.toggle('one', !one); $('.w', b).textContent = one ? 'Two pages' : 'One page'; b.setAttribute('aria-label', one ? 'Show two pages' : 'Show one page'); }
     limit = bw * (one ? .7 : .3);   // tells the library whether one page or two fit
     return one;
   };
@@ -46,7 +48,9 @@
   const back = () => { const set = flip.getSettings(); set.disableFlipByClick = false; flip.flipPrev('bottom'); set.disableFlipByClick = true; };
   flip.on('flip', () => { tip(); sync(); const s = SECTIONS.find(s => s.page === flip.getCurrentPageIndex() || (!single && s.page === flip.getCurrentPageIndex() + 1)); if (s) history.replaceState(null, '', '#' + s.id); });
   flip.on('changeOrientation', sync);
-  addEventListener('resize', () => { single = fit(); flip.getSettings().minWidth = limit; flip.update(); sync(); });
+  const refit = () => { single = fit(); flip.getSettings().minWidth = limit; flip.update(); sync(); };
+  addEventListener('resize', refit);
+  $('#spread').onclick = () => { if (flip.getState() !== 'read') return; want = single ? '2' : '1'; try { localStorage.setItem('pages', want); } catch {} refit(); };
   const byHash = () => { const s = SECTIONS.find(s => '#' + s.id === location.hash); if (s) { flip.turnToPage(s.page); sync(); } };
   addEventListener('hashchange', byHash);
   sync(); byHash();

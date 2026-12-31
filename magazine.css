@@ -197,7 +197,7 @@ dialog .x{position:fixed;z-index:3;right:16px;top:12px;min-height:44px;padding:0
 #view>p{position:fixed;left:12px;bottom:14px;margin:0;font-size:15px;background:#eef1f2;padding:4px 10px;border-radius:4px;max-width:calc(100vw - 24px)}
 #view .x{background:var(--ink);color:#fff}
 nav .tab.at{color:var(--red);font-weight:650;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-nav button{white-space:nowrap}nav .n{display:none}#look{display:inline-flex;align-items:center;gap:7px}#look svg{width:23px;height:23px;fill:none;stroke:currentcolor;stroke-width:2;stroke-linecap:round}#look[aria-pressed=true]{color:var(--red)}
+nav button{white-space:nowrap}nav .n{display:none}#look,#spread{display:inline-flex;align-items:center;gap:7px}#look svg,#spread svg{width:23px;height:23px;fill:none;stroke:currentcolor;stroke-width:2;stroke-linecap:round}#spread.one .p2,#spread:not(.one) .p1{display:none}#look[aria-pressed=true]{color:var(--red)}
 /* the magnifying glass */
 #glass{position:fixed;left:0;top:0;z-index:20;width:min(46vmin,330px);aspect-ratio:1;pointer-events:none}#glass[hidden]{display:none}
 .lens{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--paper);box-shadow:0 0 0 7px #6a1b22,0 0 0 9px #c9a572,0 22px 40px rgb(20 15 10/.45);transform:scale(.3);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),opacity .15s}.up .lens{transform:none;opacity:1}.lens::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 26px rgb(20 25 40/.35);background:radial-gradient(circle at 30% 22%,rgb(255 255 255/.28),transparent 32%)}
