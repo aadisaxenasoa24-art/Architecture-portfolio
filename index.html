@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Khushi Vijay portfolio</title>
-<meta name="claude:search" content="An interior design portfolio made as an interactive magazine. Readers turn pages by dragging corners, swiping or using arrow keys, zoom into any drawing or page, pull an exploded ceiling apart, find rooms on a plan, switch between floors and slide through building sections. Deep blue, dark red and cream, with plans, sections, details and renders. Also called a flipbook portfolio, lookbook or digital magazine.">
+<meta name="claude:search" content="An interior design portfolio made as an interactive magazine. Readers turn pages with a click or swipe, hold a magnifying glass over any drawing, walk a person through an apartment plan while the lights come on, move the sun through a house section, pull an exploded ceiling apart and open folders of site photographs. Deep blue, dark red and cream, with plans, sections, details and renders. Also called a flipbook portfolio, lookbook or digital magazine.">
 <meta name="description" content="Khushi Vijay's interior design portfolio, as a magazine you can turn.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="magazine.css">
@@ -11,15 +11,15 @@
 <body>
 <main id="stage"><div id="shift"><div id="book"></div></div></main>
 <nav aria-label="Magazine">
-  <button id="prev" aria-label="Previous page">←</button>
   <span id="tabs"></span>
-  <button id="look">Zoom<span class="w"> in</span></button>
+  <button id="look" aria-pressed="false" aria-label="Magnifying glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span class="w">Magnifier</span></button>
   <button id="all" aria-label="All pages"><span class="w">All p</span><span class="n">P</span>ages</button>
   <output id="count" aria-live="polite"></output>
-  <button id="next" aria-label="Next page">→</button>
 </nav>
+<p id="tip" role="status">Press and hold any drawing to look through a magnifying glass.</p>
+<div id="glass" hidden aria-hidden="true"><div class="lens"><div></div></div><i></i></div>
 <dialog id="sheet" aria-label="All pages"><button class="x" aria-label="Close">Close</button><div id="thumbs"></div></dialog>
-<dialog id="view" aria-label="Zoomed view"><div class="pan"><div class="cargo"></div></div><p></p><div class="tools"><button data-by=".6667" aria-label="Zoom out">−</button><button data-by="1.5" aria-label="Zoom in">+</button><button data-by="0">Fit</button></div><button class="x">Close</button></dialog>
+<dialog id="view" aria-label="Page close up"><div class="pan"><div class="cargo"></div></div><p></p><button class="x">Close</button></dialog>
 <script src="vendor/page-flip.browser.js"></script>
 <script src="phone.js"></script>
 <script src="internship.js"></script>

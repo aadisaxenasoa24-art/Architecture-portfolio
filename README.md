@@ -1,6 +1,6 @@
 # Khushi Vijay, portfolio 2026
 
-Khushi Vijay's interior design portfolio, built as an interactive magazine. Drag a corner, swipe, use the arrow keys, or jump from the contents page.
+Khushi Vijay's interior design portfolio, built as an interactive magazine. Click the right or left side to turn the page, swipe on a phone, or jump from the contents page. Press and hold a drawing to look through a magnifying glass.
 
 Open `index.html` through any web server, for example `python3 -m http.server`, then visit `http://localhost:8000`.
 
@@ -8,7 +8,7 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 
 - `pages.js`: every page of the magazine, in reading order. Text, project order and résumé all live here.
 - `magazine.css`: the look. Sizes are in `cqw` (1% of the page width), so a page looks the same on any screen.
-- `magazine.js`: page turning, the drawing viewer, and the interactive pages.
+- `magazine.js`: page turning, the magnifying glass, and the interactive pages.
 - `sizes.js`: picture proportions, written by `sizes.py`.
 - `assets/img`: drawings, renders and photographs, as WebP.
 - `vendor/page-flip.browser.js`: [StPageFlip](https://github.com/Nodlik/StPageFlip) 2.0.7, MIT licence.
@@ -22,6 +22,6 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 
 ## Credits
 
-Youth Centre is by Khushi Vijay and Vidya Gadhvi. The internship drawings show a private home, so `internship.js`, `assets/img/in-*.webp` and `phone.js` are kept out of this repository. Without them those pages have no pictures and the résumé shows no phone number.
+Youth Centre is by Khushi Vijay and Vidya Gadhvi. The internship pages show private projects, so `internship.js`, `assets/img/in-*.webp` and `phone.js` are kept out of this repository. Without them those pages have no pictures and the résumé shows no phone number.
 
 Fonts: Marcellus and Work Sans, SIL Open Font License 1.1.
