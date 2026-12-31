@@ -202,4 +202,4 @@ nav button{white-space:nowrap}nav .n{display:none}nav #look{background:var(--red
 @media(max-width:560px){nav .w{display:none}nav .n{display:inline}nav{gap:4px;font-size:14px}nav output{min-width:70px;font-size:13px}#thumbs{grid-template-columns:1fr 1fr;gap:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(max-width:350px){nav{font-size:13px;gap:0}nav output{min-width:56px}nav #look{padding:0 10px}}
-.lights .plan img{clip-path:inset(2px)}
+.lights .plan{clip-path:inset(2px 0)}
