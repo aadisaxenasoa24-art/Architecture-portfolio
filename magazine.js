@@ -293,8 +293,6 @@
   /* rooms on the plan */
   const find = (f, n) => { $$('[data-room]', f).forEach(b => { const on = b.dataset.room === n; b.classList.toggle('on', on); if (on && b.dataset.say) $('output', f).textContent = b.dataset.say; if (b.dataset.say) b.setAttribute('aria-pressed', on); }); };
   $$('.finder', book).forEach(f => $('svg', f).addEventListener('click', e => { if (e.target.dataset.room) find(f, e.target.dataset.room); }));
-  /* contents: the picture follows the line you point at */
-  $$('[data-peek]', book).forEach(b => ['pointerenter', 'focus'].forEach(n => b.addEventListener(n, () => { const p = b.closest('.pg'); $$('.peek img', p).forEach((m, i) => m.classList.toggle('on', i == b.dataset.peek)); $$('[data-peek]', p).forEach(o => o.classList.toggle('at', o === b)); })));
   /* cover: the bright patch follows the pointer, and wanders when left alone */
   { const torch = $('.torch', book), cover = $('.pg', book); let held = 0;
     const put = (x, y) => { torch.style.setProperty('--x', x + 'cqw'); torch.style.setProperty('--y', y + 'cqw'); };

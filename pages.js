@@ -105,10 +105,10 @@ add('profile',
   `<ol class="when">${[[3, 'May', 'Goa Artist Residency'], [13, 'Summer', 'Internship'], [29, 'October', 'Restaurant'], [19, 'November', 'Youth Centre']].map(([p, m, t]) => `<li><button data-go="${p}"><b>${m} 2026</b><span>${t}</span></button></li>`).join('')}</ol>`,
   data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, Rhino, Illustrator, Photoshop, Canva']]));
 
-{ const list = [[3, 'go-cover', 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'in-iso', 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'rn-library', 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'rs-under', 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'yc-structural', 'Résumé', 'Education, experience, software', '']];
+{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Résumé', 'Education, experience, software', '']];
 add('contents navy', head('Contents'),
-  `<ol>${list.map(([p, , t, d, w], i) => `<li><button data-go="${p}" data-peek="${i}"><b>${p}</b><span class="t">${t}<small>${d}</small></span><span class="w">${w}</span></button></li>`).join('')}</ol>
-  <div class="peek">${list.map(([, n], i) => img(n, '', (i ? '' : 'on ') + (/^rn|cover/.test(n) ? 'full' : ''))).join('')}</div>`); }
+  `<ol>${list.map(([p, t, d, w]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span><span class="w">${w}</span></button></li>`).join('')}</ol>
+  <div class="peek">${img('ph-shelves', 'Library shelves around a round window, with palms outside', 'on full')}</div>`); }
 
 /* ---------- 3–12  Goa ---------- */
 add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two floors', 53, 47], ['Coconut, areca and mango grove', 21, 37], ['Kitchen garden and bananas', 38, 40], ['Paddy strips', 62, 20], ['Laterite wall and track', 66, 66]]),
