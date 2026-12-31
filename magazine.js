@@ -39,7 +39,9 @@
   };
   const go = i => {
     const from = flip.getCurrentPageIndex(); warm(i);
-    if (Math.abs(from - i) < 2 && from !== i && single) flip.flip(i); else if (calm) flip.turnToPage(i); else flip.flip(i);
+    if (from === i) return;
+    if (single) { if (i === from + 1) flip.flipNext('bottom'); else if (i === from - 1) back(); else { flip.turnToPage(i); sync(); } }   // the library misses its mark on long jumps between single pages
+    else if (calm) flip.turnToPage(i); else flip.flip(i);
   };
   /* With click-to-flip off, the library ignores flipPrev() on single pages; allow it for this one call. */
   const back = () => { const set = flip.getSettings(); set.disableFlipByClick = false; flip.flipPrev('bottom'); set.disableFlipByClick = true; };
@@ -53,7 +55,7 @@
   /* ---- single pages (phones): a swipe anywhere, even over a drawing, turns the page ----
      The library's own dragging is kept for spreads; here it would swallow quick swipes. */
   const stage = $('#stage'); let from = null, swiped = false;
-  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single && !e.target.matches('input')) e.stopPropagation(); }, { capture: true, passive: true }));
+  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single || e.target.matches('input')) e.stopPropagation(); }, { capture: true, passive: true }));
   stage.style.touchAction = 'none';
   stage.addEventListener('pointerdown', e => { swiped = false; from = single && e.isPrimary && !e.target.matches('input') ? [e.clientX, e.clientY] : null; }, true);
   addEventListener('pointerup', e => {
@@ -74,7 +76,7 @@
   };
   const zoomBy = (k, x = pan.clientWidth / 2, y = pan.clientHeight / 2, soft) => { const s = Math.min(9, Math.max(1, at.s * k)); k = s / at.s; at = { x: x - (x - at.x) * k, y: y - (y - at.y) * k, s }; place(soft); };
   const show = (html, r, label, s = 1, fx = .5, fy = .5) => {
-    cargo.innerHTML = html; $('p', view).textContent = label; ptr.clear(); if (!view.open) view.showModal();
+    cargo.innerHTML = html; $('#view>p').textContent = label; ptr.clear(); if (!view.open) view.showModal();
     const W = pan.clientWidth, H = pan.clientHeight, w = Math.min(W - 16, (H - 16) * r); size = [w, w / r];
     cargo.style.width = size[0] + 'px'; cargo.style.height = size[1] + 'px';
     at = { s, x: W / 2 - w * s * fx, y: H / 2 - w / r * s * fy }; place();
@@ -124,7 +126,7 @@
   thumbs.onclick = jump; thumbs.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(e); } };
 
   /* ---- things to play with ---- */
-const pull = $('.pull', book), rest = pull.closest('.pg'), lay = $$('.lay', rest);
+const pull = $('input.pull', book), rest = pull.closest('.pg'), lay = $$('.lay', rest);
   const sink = () => { const t = 1 - pull.value / 100; lay.forEach(l => l.style.transform = `translateY(${l.dataset.drop * t}%)`); const k = $('.stack', rest); k.classList.toggle('shut', t > .12); k.style.transform = `translateY(${-30 * t}cqw) scale(${1 + .4 * t})`; };
   pull.oninput = sink; sink();
 
@@ -133,10 +135,10 @@ const pull = $('.pull', book), rest = pull.closest('.pg'), lay = $$('.lay', rest
   const clamp = v => Math.min(1, Math.max(0, v)), soft = v => v * v * (3 - 2 * v);
   const settle = () => {
     const v = drop.value / 100; let now = 0;
-    $$('.lay', build).forEach((l, i) => { const t = i ? clamp((v - .04 - (i - 1) * .2) / .22) : 1, e = t < .82 ? (t / .82) ** 2 : 1 - .02 * Math.sin((t - .82) / .18 * Math.PI); if (i && t > 0) now = i; l.style.transform = `translateY(${18.003 * i * e}%)`; l.style.opacity = v > .97 ? 0 : 1; });
-    whole.style.opacity = soft(clamp((v - .9) / .07)); const z = soft(clamp((v - .3) / .6));
+    $$('.lay', build).forEach((l, i) => { const t = i ? clamp((v - .03 - (i - 1) * .19) / .2) : 1, e = t < .82 ? (t / .82) ** 2 : 1 - .02 * Math.sin((t - .82) / .18 * Math.PI); if (i && t > 0) now = i; l.style.transform = `translateY(${18.003 * i * e}%)`; l.style.opacity = v > .98 ? 0 : 1; });
+    whole.style.opacity = soft(clamp((v - .92) / .06)); const z = soft(clamp((v - .79) / .15));
     pile.style.transform = `translate(${-19 * z}cqw,${-34 * z}cqw) scale(${1 + .83 * z})`;
-    $$('.steps li', build).forEach((s, i) => s.classList.toggle('now', i === now)); $('.steps', build).classList.toggle('done', v > .32);
+    $$('.steps li', build).forEach((s, i) => s.classList.toggle('now', i === now)); $('.steps', build).classList.toggle('done', v > .8);
   };
   const stop = () => { cancelAnimationFrame(run); run = 0; play.textContent = 'Play'; };
   const start = () => { stop(); if (+drop.value > 99) drop.value = 0; if (calm) { drop.value = 100; settle(); return; } let was = performance.now(); play.textContent = 'Pause';
@@ -156,12 +158,12 @@ const pull = $('.pull', book), rest = pull.closest('.pg'), lay = $$('.lay', rest
     [100, [18, 30, 50], [48, 66, 100], [226, 232, 240], [40, 38, 48], [255, 255, 255], .62, 1, 1]];
   const sky = v => {
     const n = Math.max(1, SKY.findIndex(s => s[0] >= v)), a = SKY[n - 1], b = SKY[n], t = (v - a[0]) / (b[0] - a[0]), c = k => `rgb(${mix(a[k], b[k], t)})`, f = k => (a[k] + (b[k] - a[k]) * t).toFixed(3);
-    const x = 12 + v * 1.74, y = 52 - 32 * Math.sin(Math.PI * (.12 + v / 100 * .76)) ;
+    const x = 12 + v * 1.74, y = 56 - 24 * Math.sin(Math.PI * (.12 + v / 100 * .76)) ;
     $$('.site', book).forEach(p => { const set = (k, w) => p.style.setProperty(k, w), right = p.parentNode.classList.contains('right');
       set('--s1', c(1)); set('--s2', c(2)); set('--sc', c(3)); set('--so', c(4)); set('--tx', c(5)); set('--br', f(6)); set('--st', f(7)); set('--wa', f(8)); set('--sx', x - (right ? 100 : 0) + 'cqw'); set('--sy', y + 'cqw'); });
     days.forEach(d => { if (+d.value !== +v) d.value = v; d.setAttribute('value', v); });
   };
-  days.forEach(d => d.oninput = () => sky(+d.value)); sky(22);
+  days.forEach(d => d.oninput = () => sky(+d.value)); sky(36);
 
   /* lights: tap a room, or its name */
   const lamps = $$('.lights', book), count = () => { const on = lamps.flatMap(f => $$('g[data-lamp].on', f)), n = on.reduce((s, g) => s + +g.dataset.n, 0), all = lamps.flatMap(f => $$('g[data-lamp]', f)); $('.lit', book).textContent = `${n} of ${all.reduce((s, g) => s + +g.dataset.n, 0)} lights on`; const b = $('[data-all]', book), full = on.length === all.length; b.textContent = full ? 'Switch everything off' : 'Switch on every light'; b.setAttribute('aria-pressed', full); };
@@ -176,7 +178,7 @@ const pull = $('.pull', book), rest = pull.closest('.pg'), lay = $$('.lay', rest
   $$('.finder', book).forEach(f => $('svg', f).addEventListener('click', e => { if (e.target.dataset.room) find(f, e.target.dataset.room); }));
   /* contents: the picture follows the line you point at */
   $$('[data-peek]', book).forEach(b => ['pointerenter', 'focus'].forEach(n => b.addEventListener(n, () => { const p = b.closest('.pg'); $$('.peek img', p).forEach((m, i) => m.classList.toggle('on', i == b.dataset.peek)); $$('[data-peek]', p).forEach(o => o.classList.toggle('at', o === b)); })));
-  /* cover: a window onto the coloured drawing follows the pointer, and wanders when left alone */
+  /* cover: the bright patch follows the pointer, and wanders when left alone */
   { const torch = $('.torch', book), cover = $('.pg', book); let held = 0;
     const put = (x, y) => { torch.style.setProperty('--x', x + 'cqw'); torch.style.setProperty('--y', y + 'cqw'); };
     cover.addEventListener('pointermove', e => { const r = cover.getBoundingClientRect(), k = 100 / r.width; held = performance.now(); put((e.clientX - r.left) * k - 5, (e.clientY - r.top) * k + 19); });

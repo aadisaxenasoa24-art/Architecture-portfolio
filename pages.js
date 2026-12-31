@@ -69,7 +69,7 @@ const PAGES = [];
 const add = (cls, ...html) => PAGES.push({ cls, html: html.join('').replace(/(\d) mm/g, '$1\u00a0mm') });
 
 /* ---------- 0–2  Cover, profile, contents ---------- */
-add('cover', `<div class="plate">${img('cover-exploded', 'Exploded axonometric of the Youth Centre')}<div class="torch">${img('yc-exploded')}</div></div>
+add('cover', `<div class="plate">${img('cover-exploded', 'Exploded axonometric of the Youth Centre')}<div class="torch" aria-hidden="true">${img('cover-exploded')}</div></div>
   <div class="name"><h1>Khushi Vijay</h1><p><span>Interior Design Portfolio<br>Adaptive reuse, ceilings, residential</span><span>2026</span></p></div>`);
 
 add('profile',
@@ -173,7 +173,7 @@ add('parch', head('Four sides', 'Tall timber louvres screen the front and rear. 
 
 { const strip = (n, at, names) => `<div class="land" style="top:${at}cqw"><img src="${src(n)}" alt="Site sectional elevation" draggable="false"><i class="warm" style="left:${names[0][1]}cqw"></i><i class="soil"></i>${names.map(([t, x], i) => `<span class="${i ? '' : 'us'}" style="left:${x}cqw">${t}</span>`).join('')}</div>`;
   const land = strip('go-day1', 60, [['Residency', 32], ['Agro museum', 86], ['Building under construction', 146], ['Cowshed museum', 172]]) + strip('go-day3', 101, [['Residency', 169], ['Existing guest houses', 20], ['Agro museum', 84], ['Café', 154]]);
-  const day = '<label class="range"><span>Morning</span><input type="range" class="day" min="0" max="100" value="22" aria-label="Move the sun across the site"><span>Night</span></label>';
+  const day = '<label class="range"><span>Morning</span><input type="range" class="day" min="0" max="100" value="36" aria-label="Move the sun across the site"><span>Night</span></label>';
   add('site', '<div class="sky"><i class="stars"></i><i class="sun"></i></div>', land, head('One day on the land', 'Move the sun. Both site elevations run across the two pages.'), day);
   add('site', '<div class="sky"><i class="stars"></i><i class="sun"></i></div>', land, day); }
 
