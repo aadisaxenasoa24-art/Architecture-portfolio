@@ -179,7 +179,7 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
   .opener>.in>.photo:first-child,.bleed>.in>.photo:first-child,.profile .photo:first-child{margin:-6cqw -6cqw 0}.mats .strips{margin-top:-6cqw}.panel{margin:-6cqw -6cqw 0;padding:4cqw 9cqw}
   .cv .in{font-size:3.1cqw}.name p,.back p{font-size:3.1cqw}
   .mag{width:6.4cqw;height:6.4cqw}.in .zoom.lone{width:11cqw;height:11cqw}
-  .cv h3{margin-top:2.6cqw}.in .chip{padding:2.4cqw 3.4cqw}.names{gap:1cqw;margin-top:1cqw!important}.in .names button{padding:1.1cqw 1.6cqw;font-size:2.5cqw}.half .in{gap:1cqw}.in .finder figcaption{margin-top:1cqw}.finder .plan{margin-left:1cqw}.in .finder .lone{width:8cqw;height:8cqw;bottom:-8.6cqw;left:79cqw}.in .finder.e .lone{left:85cqw}.half.parch .plan{margin-top:3cqw}.lights .names{gap:.8cqw}.in .lights .names button{font-size:2.4cqw;padding:1.25cqw 1.4cqw}.spots li button,.land span{font-size:2.6cqw}.spot{width:6.4cqw;height:6.4cqw;margin:-3.2cqw}.finder.e .plan{margin-left:-6cqw}
+  .cv h3{margin-top:2.6cqw}.in .chip{padding:2.4cqw 3.4cqw}.names{gap:1cqw;margin-top:1cqw!important}.in .names button{padding:1.1cqw 1.6cqw;font-size:2.5cqw}.half .in{gap:1cqw}.in .finder figcaption{margin-top:1cqw}.finder .plan{margin-left:1cqw}.in .finder .lone{width:8cqw;height:8cqw;bottom:-8.6cqw;left:79cqw}.in .finder.e .lone{left:85cqw}.half.parch .plan{margin-top:3cqw}.lights .names{gap:.8cqw}.in .lights .names button{font-size:2.4cqw;padding:.95cqw 1.15cqw}.dusk header{min-height:12cqw}.spots ol{margin-top:1cqw}.in .spots li button{padding:.5cqw 0;font-size:2.4cqw}.spots li button,.land span{font-size:2.6cqw}.spot{width:6.4cqw;height:6.4cqw;margin:-3.2cqw}.finder.e .plan{margin-left:-6cqw}
 }
 
 /* overlays */
@@ -202,3 +202,4 @@ nav button{white-space:nowrap}nav .n{display:none}nav #look{background:var(--red
 @media(max-width:560px){nav .w{display:none}nav .n{display:inline}nav{gap:4px;font-size:14px}nav output{min-width:70px;font-size:13px}#thumbs{grid-template-columns:1fr 1fr;gap:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(max-width:350px){nav{font-size:13px;gap:0}nav output{min-width:56px}nav #look{padding:0 10px}}
+.lights .plan img{clip-path:inset(2px)}

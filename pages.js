@@ -164,7 +164,7 @@ add('build parch', head('From base to whole', 'The floor stays still. Everything
   <label class="range"><button class="chip" data-play>Play</button><input type="range" id="drop" min="0" max="100" step=".5" value="0" aria-label="Settle the layers onto the floor"></label>`);
 
 /* ---------- 27–34  Goa ---------- */
-add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two floors', 53, 47], ['Coconut, areca and mango grove', 21, 37], ['Kitchen garden and bananas', 38, 40], ['Paddy strips', 62, 20], ['Laterite wall, track and stone path', 66, 66]]),
+add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two floors', 53, 47], ['Coconut, areca and mango grove', 21, 37], ['Kitchen garden and bananas', 38, 40], ['Paddy strips', 62, 20], ['Laterite wall and track', 66, 66]]),
   head('Goa Artist Residency', 'A house for artists on a planted plot in Goa. The rooms wrap a court that is open to the sky, so daylight reaches the middle of both floors, and a deep verandah shades the outside.'),
   data([['Type', 'Residential, Space Design Studio, Semester 4'], ['Ground floor', 'Living, dining, studio and one bedroom'], ['First floor', 'Two bedrooms, living, kitchen and open terrace']]));
 

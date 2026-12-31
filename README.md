@@ -18,8 +18,10 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 1. Put the images in `assets/img` as `.webp`.
 2. In `pages.js`, add the new pages with `add('class', 'html')`. Always add an even number, so spreads stay together.
 3. Run `python3 sizes.py` (needs Pillow), so drawings keep their true proportions.
-4. Update the page numbers in `SECTIONS` and the contents list, and the `data-go` numbers in `index.html` if the résumé moves.
+4. Update the page numbers in `SECTIONS` and the contents list.
 
 ## Credits
 
-Youth Centre is by Khushi Vijay and Vidya Gadhvi. Internship drawings belong to a client and are not included.
+Youth Centre is by Khushi Vijay and Vidya Gadhvi. The internship drawings show a private home, so `internship.js`, `assets/img/in-*.webp` and `phone.js` are kept out of this repository. Without them those pages have no pictures and the résumé shows no phone number.
+
+Fonts: Marcellus and Work Sans, SIL Open Font License 1.1.
