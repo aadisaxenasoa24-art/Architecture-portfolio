@@ -25,3 +25,5 @@ Open `index.html` through any web server, for example `python3 -m http.server`, 
 Youth Centre is by Khushi Vijay and Vidya Gadhvi. The internship pages show private projects, so `internship.js`, `assets/img/in-*.webp` and `phone.js` are kept out of this repository. Without them those pages have no pictures and the résumé shows no phone number.
 
 Fonts: Marcellus and Work Sans, SIL Open Font License 1.1.
+
+Material samples on the restaurant page use CC0 scans from Poly Haven and ambientCG.

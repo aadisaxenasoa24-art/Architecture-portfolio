@@ -230,10 +230,9 @@
     const drawDoor = d => { const e = d.open < 1 ? 1 - (1 - d.open) ** 2 : 1; part('.leaf', d.k).forEach(g => g.setAttribute('transform', `translate(${d.x} ${d.y}) rotate(${(d.shut + d.turn * e).toFixed(1)})`)); part('.spill', d.k).forEach(g => { g.style.opacity = e; $$('polygon', g).forEach(q => { const s = +q.dataset.side, r = roomAt([d.mid[0] - d.n[0] * s * 45, d.mid[1] - d.n[1] * s * 45]), to = roomAt([d.mid[0] + d.n[0] * s * 45, d.mid[1] + d.n[1] * s * 45]); q.style.opacity = r && on.has(r.i) && !(to && on.has(to.i)) ? 1 : 0; }); }); };
     /* lights */
     const on = new Set(), leaving = {}; let keep = false;
-    const total = rooms.reduce((s, r) => s + r.lamps.length, 0), says = $$('.say', book);
+    const says = $$('.say', book);
     const tell = t => says.forEach(o => o.textContent = t);
-    const holds = r => { const n = {}; r.lamps.forEach(l => n[l[0]] = (n[l[0]] || 0) + 1); return Object.entries(n).map(([k, v]) => `${v} ${SAY[k]}${v > 1 ? 's' : ''}`).join(', '); };
-    const light = (r, to) => { clearTimeout(leaving[r.i]); if (to === on.has(r.i)) return; to ? on.add(r.i) : on.delete(r.i); $$(`[data-rm="${r.i}"]`, book).forEach(g => g.classList.toggle('on', to)); Object.values(doors).forEach(drawDoor); if (keep) tell(`${rooms.reduce((s, q) => s + (on.has(q.i) ? q.lamps.length : 0), 0)} of ${total} lights on`); };
+    const light = (r, to) => { clearTimeout(leaving[r.i]); if (to === on.has(r.i)) return; to ? on.add(r.i) : on.delete(r.i); $$(`[data-rm="${r.i}"]`, book).forEach(g => g.classList.toggle('on', to)); Object.values(doors).forEach(drawDoor); if (keep && to) tell(r.name); };
     /* the person */
     const men = $$('.person', book), beams = $$('.torchlight', book), limbs = men.map(m => ['.foot-l', '.foot-r', '.arm-l', '.arm-r'].map(c => $(c, m)));
     let pos = [...P[W.start]], node = W.start, next = null, way = [], face = 0, phase = 0, pace = 0, goal = null, room = null, raf = 0, was = 0, full = 500, tour = null, rest = 0;
@@ -243,8 +242,8 @@
     const shown = () => { const i = flip.getCurrentPageIndex(); return single ? (i === walkPage ? 'w' : i === walkPage + 1 ? 'e' : '') : i === walkPage ? 'both' : ''; };
     const mark = () => $$('.walk button[data-walk]', book).forEach(b => { const y = b.dataset.walk === goal; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
     const enter = r => { if (r === room) return; const old = room; room = r; if (old && !keep && goal) leaving[old.i] = setTimeout(() => { if (room !== old) light(old, false); }, 900); if (r && goal) light(r, true); };
-    const arrived = () => { if (!goal) { for (const k in doors) doors[k].want = 0; return; } const r = named(goal); if (!keep) tell(r ? `${r.name}: ${holds(r)}` : ''); if (tour) { rest = 420; } };
-    const nextRoom = () => { if (!tour.length) { tour = null; tell(`All ${total} lights on`); btn(); return; } send(tour.shift()); };
+    const arrived = () => { if (!goal) { for (const k in doors) doors[k].want = 0; return; } const r = named(goal); if (!keep) tell(r ? `${r.name}, lights on` : ''); if (tour) { rest = 420; } };
+    const nextRoom = () => { if (!tour.length) { tour = null; tell('Every room is lit'); btn(); return; } send(tour.shift()); };
     const btn = () => $$('[data-tour]', book).forEach(b => { b.textContent = tour ? 'Stop here' : 'Walk the whole home'; b.setAttribute('aria-pressed', !!tour); });
     const send = name => {
       goal = name; mark(); const z = W.stand[name], vis = shown();
@@ -290,8 +289,6 @@
   /* rooms on the plan */
   const find = (f, n) => { $$('[data-room]', f).forEach(b => { const on = b.dataset.room === n; b.classList.toggle('on', on); if (on && b.dataset.say) $('output', f).textContent = b.dataset.say; if (b.dataset.say) b.setAttribute('aria-pressed', on); }); };
   $$('.finder', book).forEach(f => $('svg', f).addEventListener('click', e => { if (e.target.dataset.room) find(f, e.target.dataset.room); }));
-  /* electrical list: point at a room to find it on the drawing */
-  $$('.wires', book).forEach(p => ['pointerover', 'click'].forEach(n => p.addEventListener(n, e => { const r = e.target.closest('[data-row]'); $$('[data-row]', p).forEach(q => q.classList.toggle('on', !!r && ROOMS[q.dataset.row][1] === ROOMS[r.dataset.row][1])); })));
   /* contents: the picture follows the line you point at */
   $$('[data-peek]', book).forEach(b => ['pointerenter', 'focus'].forEach(n => b.addEventListener(n, () => { const p = b.closest('.pg'); $$('.peek img', p).forEach((m, i) => m.classList.toggle('on', i == b.dataset.peek)); $$('[data-peek]', p).forEach(o => o.classList.toggle('at', o === b)); })));
   /* cover: the bright patch follows the pointer, and wanders when left alone */
@@ -300,19 +297,10 @@
     cover.addEventListener('pointermove', e => { const r = cover.getBoundingClientRect(), k = 100 / r.width; held = performance.now(); put((e.clientX - r.left) * k - 5, (e.clientY - r.top) * k + 19); });
     const roam = t => { if (lit && t - held > 1600 && !document.hidden) put(48 + 30 * Math.sin(t / 3100), 62 + 34 * Math.sin(t / 4300 + 1)); requestAnimationFrame(roam); }; if (!calm) requestAnimationFrame(roam); }
 
-  /* studio photographs: the chosen one and the large one glide into each other's place */
-  const trade = one => {
-    const f = one.closest('.album'), big = $('.s0', f), pair = [one, big]; if (one === big) return;
-    const was = pair.map(b => b.getBoundingClientRect()), k = [...one.classList].find(c => /^s\d$/.test(c));
-    one.classList.replace(k, 's0'); big.classList.replace('s0', k); $('p', f).textContent = one.getAttribute('aria-label');
-    if (!calm) pair.forEach((b, i) => { const a = was[i], z = b.getBoundingClientRect(); b.style.zIndex = 2 - i; b.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - z.left}px,${a.top - z.top}px) scale(${a.width / z.width},${a.height / z.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,0,.1,1)' }).onfinish = () => b.style.zIndex = ''; });
-  };
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t || t.closest('[inert]')) return; const d = t.dataset;
     if ('go' in d) go(+d.go);
     else if (t.classList.contains('x')) t.closest('dialog').close();
-    else if ('shot' in d) trade(t);
-    else if ('tab' in d) { $$('button', t.parentNode).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); $$('.album', t.parentNode.nextElementSibling).forEach((p, i) => p.classList.toggle('on', i == d.tab)); }
     else if ('play' in d) run ? stop() : start();
     else if ('spot' in d) $$('[data-spot]', t.closest('.spots')).forEach(s => s.classList.toggle('on', s.dataset.spot === d.spot));
     else if ('swap' in d) { const on = t.closest('.swap').classList.toggle('swapped'); t.textContent = d.swap.split('|')[on ? 0 : 1]; t.setAttribute('aria-pressed', on); }
