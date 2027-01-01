@@ -59,14 +59,14 @@
      Click the right side for the next page and the left side for the one before; or swipe. With a mouse a corner can also
      be dragged. A swipe anywhere, even over a drawing, turns the page. */
   const stage = $('#stage'), glass = $('#glass'), inGlass = $('.lens div', glass);
-  const CONTROL = 'button,input,a,label,.turn,[data-walk],[data-room],[data-row]';
+  const CONTROL = 'button,input,a,label,[data-walk],[data-room],[data-row]';
   let from = null, swiped = false, hold = 0, looking = false, kept = false, power = 2.6;
-  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single || looking || n[0] === 't' || e.target.closest('input,.turn')) e.stopPropagation(); }, { capture: true, passive: true }));
+  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single || looking || n[0] === 't' || e.target.closest('input')) e.stopPropagation(); }, { capture: true, passive: true }));
   addEventListener('mousemove', e => { if (looking) e.stopImmediatePropagation(); }, true);
   addEventListener('touchmove', e => { if (looking) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   stage.style.touchAction = 'none';
   stage.addEventListener('pointerdown', e => {
-    swiped = false; from = null; clearTimeout(hold); if (!e.isPrimary || e.button || e.target.closest('input,.turn')) return;
+    swiped = false; from = null; clearTimeout(hold); if (!e.isPrimary || e.button || e.target.closest('input')) return;
     from = [e.clientX, e.clientY]; if (kept) { put(e); return; }
     if (book.contains(e.target)) hold = setTimeout(() => { if (from) { flip.isUserTouch = false; look(e.clientX, e.clientY, e.pointerType); swiped = true; } }, 380);
   }, true);
@@ -172,23 +172,23 @@
   const sink = () => { const t = 1 - pull.value / 100; lay.forEach(l => l.style.transform = `translateY(${l.dataset.drop * t}%)`); const k = $('.stack', rest); k.classList.toggle('shut', t > .12); k.style.transform = `translateY(${-30 * t}cqw) scale(${1 + .4 * t})`; };
   pull.oninput = sink; sink();
 
-  /* the internship floor: walls, glazing, cabinets and furniture fall onto the base in turn, then become the finished drawing */
-  const drop = $('#drop'), build = drop.closest('.pg'), pile = $('.stack', build), whole = $('.whole', build), play = $('[data-play]', build); let run = 0, shown = false;
   const clamp = v => Math.min(1, Math.max(0, v)), soft = v => v * v * (3 - 2 * v);
-  const settle = () => {
-    const v = drop.value / 100; let now = 0;
-    $$('.lay', build).forEach((l, i) => { const t = i ? clamp((v - .03 - (i - 1) * .19) / .2) : 1, e = t < .82 ? (t / .82) ** 2 : 1 - .02 * Math.sin((t - .82) / .18 * Math.PI); if (i && t > 0) now = i; l.style.transform = `translateY(${18.003 * i * e}%)`; l.style.opacity = v > .985 ? 0 : 1; });
-    whole.style.opacity = soft(clamp((v - .92) / .06)); const z = soft(clamp((v - .79) / .15));
-    pile.style.transform = `translate(${-19 * z}cqw,${-34 * z}cqw) scale(${(1 + .83 * z) / 1.83})`;
-    $$('.steps li', build).forEach((s, i) => s.classList.toggle('now', i === now)); $('.steps', build).classList.toggle('done', v > .8);
-  };
-  const stop = () => { cancelAnimationFrame(run); run = 0; play.textContent = 'Play'; };
-  const start = () => { stop(); if (+drop.value > 99) drop.value = 0; if (calm) { drop.value = 100; settle(); return; } let was = performance.now(); play.textContent = 'Pause';
-    let frac = +drop.value;
-    const step = t => { frac += Math.max(0, t - was) / 75; drop.value = frac; was = t; settle(); if (frac < 100) run = requestAnimationFrame(step); else stop(); }; run = requestAnimationFrame(step); };
-  drop.oninput = () => { stop(); settle(); }; settle();
+  /* the internship film: Play runs it, the slider and the layer names move through it. It is fetched whole, so it can be scrubbed on any host. */
+  { const drop = $('#drop'), build = drop.closest('.pg'), film = $('video', build), play = $('[data-play]', build), END = 14.45; let run = 0, shown = false, asked = false, due = 0;
+  const name = () => { const t = drop.value / 100 * END; let now = 0; [1.2, 3.7, 6.7, 9.7].forEach((s, i) => { if (t >= s) now = i + 1; }); $$('.layers li', build).forEach((l, i) => { l.classList.toggle('now', i === now); l.classList.toggle('set-in', i <= now); }); };
+  const load = () => { if (asked) return; asked = true; const from = film.dataset.film, use = u => { film.preload = 'auto'; film.src = u; film.load(); }; fetch(from).then(r => r.ok ? r.blob() : Promise.reject()).then(b => use(URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })))).catch(() => use(from)); };
+  const seek = () => { if (film.readyState > 0 && !film.seeking && Math.abs(film.currentTime - due) > .02) film.currentTime = due; };
+  film.onseeked = () => { if (film.paused) seek(); }; film.onloadeddata = () => { if (film.paused) seek(); };
+  const label = () => play.textContent = run ? 'Pause' : +drop.value > 99.5 ? 'Play again' : 'Play';
+  const stop = () => { cancelAnimationFrame(run); run = 0; film.pause(); label(); };
+  const at = t => { stop(); due = Math.min(END, t); drop.value = due / END * 100; load(); seek(); name(); label(); };
+  const start = () => { load(); if (+drop.value > 99.5) { drop.value = 0; due = 0; if (film.readyState > 0) film.currentTime = 0; } if (calm) { at(END); return; }
+    const step = () => { if (film.readyState > 1) { if (film.paused) { if (!film.seeking && Math.abs(film.currentTime - due) < .1) film.play().catch(stop); else seek(); } else { due = Math.min(END, film.currentTime); drop.value = due / END * 100; name(); if (film.currentTime >= END || film.ended) { stop(); return; } } } run = requestAnimationFrame(step); };
+    run = requestAnimationFrame(step); label(); };
+  play.onclick = () => run ? stop() : start(); drop.oninput = () => at(drop.value / 100 * END); name();
+  build.addEventListener('click', e => { const b = e.target.closest('[data-at]'); if (b) at(+b.dataset.at); });
   const buildPage = PAGES.findIndex(p => p.cls.startsWith('build'));
-  reveal = i => { const open = i === buildPage || (!single && i + 1 === buildPage); if (open && !shown) { shown = true; drop.value = 0; settle(); } else if (!open) { shown = false; stop(); } };
+  reveal = i => { const open = i === buildPage || (!single && i + 1 === buildPage); if (Math.abs(i - buildPage) < 3) load(); if (open && !shown) shown = true; else if (!open && shown) { shown = false; stop(); } }; }
 
   /* Goa: the roof goes first, then the first floor is lifted clear of the ground floor. All three drawings share one frame. */
   { const lift = $('#lift'), house = $('.house', book), tiers = $$('.tiers li', book), ramp = (v, a, b) => soft(clamp((v - a) / (b - a)));
@@ -196,18 +196,6 @@
     $('.ff', house).style.transform = `translateY(${-7 - 63 * f}%)`; const rf = $('.rf', house); rf.style.transform = `translateY(${-13 - 42 * r}%)`; rf.style.opacity = 1 - ramp(v, .25, .5); rf.style.visibility = v >= .5 ? 'hidden' : '';
     const now = v < .3 ? 0 : v < .72 ? 1 : 2; tiers.forEach((l, i) => l.classList.toggle('now', i === now || (now === 2 && i === 1))); };
   lift.oninput = raise; raise(); }
-
-  /* the perfume box: tap to fold, drag to turn it round */
-  { const turn = $('.turn', book), bar = $('#fold'), chip = $('[data-fold]', book), say = $('.folds output', book), b3 = foldBox($('canvas', turn), calm), SAY = [[.03, 'Flat sheet'], [.33, 'Four walls'], [.6, 'The base locks'], [.77, 'The bottle goes in'], [.985, 'The wrap closes'], [2, 'Closed']];
-    let raf = 0, grip = null, far = 0; const halt = () => { cancelAnimationFrame(raf); raf = 0; };
-    const show = () => { const v = bar.value / 1000; if (b3) b3.set(v); say.textContent = SAY.find(s => v < s[0])[1]; chip.textContent = raf ? 'Pause' : v > .985 ? 'Open it again' : 'Fold it'; };
-    const play = () => { if (raf) { halt(); show(); return; } const back = bar.value > 985, end = back ? 0 : 1000; if (calm) { bar.value = end; show(); return; } let was = performance.now(), v = +bar.value;
-      const step = now => { v += Math.min(50, now - was) / (back ? 4 : 8) * (back ? -1 : 1); was = now; const done = back ? v <= 0 : v >= 1000; bar.value = done ? end : v; if (done) halt(); else raf = requestAnimationFrame(step); show(); }; raf = requestAnimationFrame(step); show(); };
-    if (b3) { turn.classList.add('live'); new ResizeObserver(() => b3.draw()).observe(turn);
-      turn.addEventListener('pointerdown', e => { grip = e.clientX; far = 0; turn.setPointerCapture(e.pointerId); });
-      turn.addEventListener('pointermove', e => { if (grip === null) return; const d = e.clientX - grip; grip = e.clientX; far += Math.abs(d); b3.turn(d * .5); });
-      turn.addEventListener('pointerup', () => { if (grip !== null && far < 8) play(); grip = null; }); turn.addEventListener('pointercancel', () => grip = null); }
-    chip.onclick = play; bar.oninput = () => { halt(); show(); }; show(); flip.on('flip', () => { if (raf) { halt(); show(); } }); }
 
   /* ---- the sun in Goa: one sun for the land and for the house ----
      Light travels along the plane of the section. Every cut wall, slab and roof is swept away from the sun to give its shadow;
@@ -360,7 +348,6 @@
     const t = e.target.closest('button'); if (!t || t.closest('[inert]')) return; const d = t.dataset;
     if ('go' in d) go(+d.go);
     else if (t.classList.contains('x')) t.closest('dialog').close();
-    else if ('play' in d) run ? stop() : start();
     else if ('spot' in d) $$('[data-spot]', t.closest('.spots')).forEach(s => s.classList.toggle('on', s.dataset.spot === d.spot));
     else if ('swap' in d) { const on = t.closest('.swap').classList.toggle('swapped'); t.textContent = d.swap.split('|')[on ? 0 : 1]; t.setAttribute('aria-pressed', on); }
     else if ('strip' in d) $$('.strip', t.parentNode).forEach(s => { s.classList.toggle('on', s === t); s.setAttribute('aria-pressed', s === t); });

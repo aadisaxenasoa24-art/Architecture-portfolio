@@ -68,8 +68,8 @@ const HOUSE = {
     lamps: [[700, 300, 579, 925], [1100, 300, 925, 1184], [1300, 300, 1200, 1406], [700, 497, 594, 925], [1000, 497, 818, 1203], [1300, 497, 1203, 1406]] } };
 const poly = p => 'M' + p.map((v, i) => (i && i % 2 === 0 ? 'L' : i ? ' ' : '') + v).join('') + 'Z';
 
-/* internship: the layers of the floor, from the base up; each sits 18.003% of the drawing above the last */
-const FLOOR = [['base', 'Base', 2.2681, 72.368, 95.5234], ['walls', 'Walls', 3.8675, 53.5552, 93.9241], ['glass', 'Windows and glazing', 2.2681, 35.449, 93.5461], ['cabinets', 'Cabinets', 13.4053, 20.2546, 77.989], ['furniture', 'Furniture', 5.4668, .947, 88.1665]];   // file, name, left, top, width in % of the exploded drawing
+/* internship: the layers of the floor, and the second of the film at which each one has landed */
+const FLOOR = [['Base', 'Floor, terraces and planting', 0], ['Walls', 'Walls, columns and stair', 3.5], ['Windows and glazing', 'Windows, doors and glass', 6.5], ['Cabinets', 'Wardrobes, kitchen and counters', 9.5], ['Furniture', 'Beds, seating and tables', 14.4]];
 
 // name, label, how far (in % of the drawing) the layer drops when the ceiling is assembled
 const LAYERS = [
@@ -86,8 +86,7 @@ const SECTIONS = [
   { id: 'internship', name: 'Internship', page: 13, stage: '#bfc6cb', tab: 1 },
   { id: 'youth-centre', name: 'Youth Centre', page: 19, stage: '#a9bbc7', tab: 1 },
   { id: 'restaurant', name: 'Restaurant', page: 29, stage: '#cdb6b2', tab: 1 },
-  { id: 'fashion', name: 'Fashion', page: 37, stage: '#d8c3ae', tab: 1 },
-  { id: 'resume', name: 'Résumé', page: 39, stage: '#c9d4dc', tab: 1 },
+  { id: 'resume', name: 'Résumé', page: 37, stage: '#c9d4dc', tab: 1 },
 ];
 
 const PAGES = [];
@@ -99,11 +98,11 @@ add('cover', `<div class="plate">${img('cover-exploded', 'Exploded axonometric o
 
 add('profile',
   window.PORTRAIT ? photo(PORTRAIT, '', 1).replace('alt=""', 'alt="Portrait of Khushi Vijay"') : '<div class="plaque"><p>Khushi<br>Vijay</p></div>',   // the portrait: set PORTRAIT in phone.js to the name of a picture in assets/img
-  head('Profile', 'I am a space design student at Anant National University, with a minor in fashion communication. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'),
+  head('Profile', 'I am a space design student at Anant National University. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'),
   `<ol class="when">${[[3, 'May', 'Goa Artist Residency'], [13, 'Summer', 'Internship'], [29, 'October', 'Restaurant'], [19, 'November', 'Youth Centre']].map(([p, m, t]) => `<li><button data-go="${p}"><b>${m} 2026</b><span>${t}</span></button></li>`).join('')}</ol>`,
   data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, SketchUp, Rhino, Illustrator, Photoshop, Canva']]));
 
-{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Fashion communication', 'RET, a perfume brand and its packaging', 'Minor'], [39, 'Résumé', 'Education, experience, software', '']];
+{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Résumé', 'Education, experience, software', '']];
 add('contents navy', head('Contents'),
   `<ol>${list.map(([p, t, d, w]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span><span class="w">${w}</span></button></li>`).join('')}</ol>`); }
 
@@ -136,13 +135,13 @@ add('parch', head('Roof', 'Mangalore tiles on four slopes, falling away from one
 
 /* ---------- 13–18  Internship ---------- */
 add('opener navy lined', photo('in-plan', ''),
-  head('Internship', 'I interned at Sukriti Kanoria Design Studio in Kolkata, working on apartment renovations and a commercial jewellery store. The main project was the renovation of this private apartment: its plans, lighting and isometrics.'),
+  head('Internship', 'I interned at Sukriti Kanoria Design Studio in Kolkata, working on apartment renovations and a commercial jewellery store. The main project was the renovation of this private apartment: its plans, lighting and exploded isometric.'),
   data([['Studio', 'Sukriti Kanoria Design Studio, Kolkata'], ['Worked on', 'Apartment renovations and a commercial jewellery store'], ['Main project', 'Private residence, 32.8 m long, two wings around a stair and lift']]));
 
-add('build parch', head('From base to whole', 'The floor stays still. Everything else settles onto it, one layer at a time.'),
-  `<div class="stack drop">${FLOOR.map(([n, t, x, y, w], i) => `<div class="lay" data-i="${i}"><img src="${src('in-x-' + n)}" alt="${t}" draggable="false" style="left:${x}%;top:${y}%;width:${w}%"></div>`).join('')}<img class="whole" src="${src('in-iso')}" alt="Finished floor, isometric" draggable="false"></div>
-  <ul class="steps">${FLOOR.map(([, t], i) => `<li data-i="${i}" style="top:${80.6 - i * 17.46}cqw">${t}</li>`).join('')}</ul>
-  <label class="range"><button class="chip" data-play>Play</button><input type="range" id="drop" min="0" max="100" step=".5" value="0" aria-label="Settle the layers onto the floor"></label>`);
+add('build', head('Exploded isometric', 'The floor stays still and each layer settles onto it.'),
+  `<div class="film"><video muted playsinline preload="none" poster="${src('in-build0')}" data-film="assets/img/in-build.mp4" aria-label="Exploded isometric of the apartment coming together"></video></div>
+  <ol class="layers">${FLOOR.map(([t, d, at]) => `<li><button data-at="${at}"><b>${t}</b>${d}</button></li>`).join('')}</ol>
+  <label class="range"><button class="chip" data-play>Play</button><input type="range" id="drop" min="0" max="100" step=".1" value="0" aria-label="Settle the layers onto the floor"></label>`);
 
 add('half parch', head('Family wing'), finder('w'));
 add('half parch', head('Living wing'), finder('e'));
@@ -222,22 +221,12 @@ add('bleed board', photo('rs-board', '', 1),
   head('Materials', 'Walnut and bronze are kept to the dining rooms. The kitchen uses wipeable aluminium and stainless steel.'),
   data([['Walnut', 'Coffer ribs, posts and vault ribs'], ['Bronze mirror', 'Main dining coffers'], ['Fluted glass', 'Screens between the rooms'], ['Gypsum', 'Curved in two layers for the vaults'], ['Aluminium', 'Clip-in panels over the kitchen']]));
 
-/* ---------- 37–38  Fashion communication ---------- */
-add('opener scent', photo('fc-ret', '', 1),
-  head('RET', 'A fashion communication project. I created RET, a perfume brand about the feeling of home: scents that stay close to the skin, in packaging made to be kept.'),
-  data([['Project', 'Fashion communication minor'], ['My work', 'Brand strategy, identity and packaging'], ['Tagline', 'Not worn. Lived in.']]),
-  row(...[['nebula', 'Nebula'], ['gravity', 'Gravity'], ['solaris', 'Solaris']].map(([n, t]) => photo('fc-' + n, t))));
-add('folds', head('Fold the box', 'The inner box folds from a single sheet and locks without glue. A red wrap then closes around it.'),
-  `<div class="turn"><img src="${src('fc-box')}" alt="The closed box" draggable="false"><canvas></canvas></div>`,
-  `<div class="board"><output>Flat sheet</output><button class="chip" data-fold>Fold it</button></div>`,
-  `<label class="range"><span>Sheet</span><input type="range" id="fold" min="0" max="1000" value="0" aria-label="Fold the box"><span>Box</span></label>`);
-
-/* ---------- 39–41  Résumé and back cover ----------
+/* ---------- 37–39  Résumé and back cover ----------
    The phone number is kept out of this file because the repository is public; phone.js supplies it. */
-add('cv', head('Khushi Vijay', 'Space design student with a minor in fashion communication. Speaks Hindi and English.'),
+add('cv', head('Khushi Vijay', 'Space design student. Speaks Hindi and English.'),
   '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design, currently Semester 6. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
   '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Apartment renovations and a commercial jewellery store, including the layout, lighting and electrical drawings and isometrics for a private residence.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]));
-add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.'], ['Minor', '<button class="link" data-go="37">RET, perfume brand and packaging</button>']]),
+add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.']]),
   '<h3>College events, 2025–2026</h3>', data([['Led', 'Vasant Panchami, IKSP, Run and Roast, student check-ins, hostel events'], ['Volunteered', 'TEDx, Bloom Love Aaj Kal, Janmashtami']]),
   '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'SketchUp', 'Rhino', 'Illustrator', 'Photoshop', 'Canva', 'Excel', 'Word', 'Sheets'].map(t => `<li>${t}</li>`).join('')}</ul>`,
   '<h3>Contact</h3>', data([['Email', '<a href="mailto:khushi.v2110@gmail.com">khushi.v2110@gmail.com</a>'], ...(window.PHONE ? [['Phone', `<a href="tel:+91${PHONE}">${PHONE.slice(0, 5)} ${PHONE.slice(5)}</a>`]] : [])]));

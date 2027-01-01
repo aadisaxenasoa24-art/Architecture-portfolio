@@ -83,7 +83,7 @@ nav output{min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
 /* strips: choose one to open it */
 .strips{display:flex;gap:.8cqw;margin:0 -7cqw;flex:1 1 0;min-height:26cqw}
 .strip{position:relative;flex:1 1 0;min-width:0;overflow:hidden;transition:flex-grow .5s cubic-bezier(.4,.1,.2,1);text-align:left}
-.strip.on{flex-grow:7}.strip>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.strip.on{flex-grow:7}.strip>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .strip span{position:absolute;left:0;bottom:0;padding:1cqw 1.8cqw;background:var(--paper);color:var(--ink);font-size:2cqw;line-height:1.35;white-space:nowrap;opacity:0;transition:opacity .2s}.strip.on span{opacity:1;transition-delay:.3s}.strip b{display:block;font-weight:600}
 .strip:not(.on):hover{flex-grow:1.6}
 
@@ -143,13 +143,14 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
 .long h2{font-size:9cqw}
 .parch .fig img{mix-blend-mode:normal}
 .half.parch .plan{margin-top:7cqw}.walk .names{gap:.9cqw}.in .walk .names button{font-size:2cqw;padding:.9cqw 1.4cqw}
-/* fashion communication */
-.pg.scent{background:#f1e7da}.scent h2{color:#85301f}.scent>.in>.photo{flex:none!important}.scent>.in>.photo .zoom{flex:none;aspect-ratio:2}.scent header p{max-width:none!important}.scent .row{flex:1 1 0;gap:4.4cqw;min-height:24cqw}.scent .row img{object-position:50% 54%!important}
-.pg.folds{background:#f1e7da}.folds h2{color:#85301f}.turn{position:relative;flex:1;min-height:0;margin:0 -7cqw!important;touch-action:none;cursor:grab}.turn:active{cursor:grabbing}.turn canvas,.turn img{position:absolute;inset:0;width:100%;height:100%}.turn img{object-fit:contain;mix-blend-mode:multiply}.turn.live img{display:none}.mini .turn.live img{display:block}.mini .turn canvas{display:none}
-.in .folds .board,.folds .board{flex-wrap:nowrap;justify-content:space-between}.in .board output{font-weight:600;font-size:2.7cqw}.folds .in .board .chip{background:#85301f;color:#fff}.folds .range,.lifts .range{position:static}.folds .range input::-webkit-slider-thumb{background:#85301f}
 /* Goa, floor by floor */
 .house{position:relative;flex:1;min-height:0;margin:0 -7cqw!important}.house img{position:absolute;left:13cqw;bottom:0;width:74cqw;height:auto;will-change:transform}
 .house .ff{transform:translateY(-7%)}.house .rf{transform:translateY(-13%)}
+.lifts .range{position:static}
+/* internship: the film of the floor */
+.pg.build{background:#f2eee6}.film{margin:-2.4cqw -7cqw -1cqw!important;aspect-ratio:1920/1190;flex:none}.film video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.layers li{border-top:1px solid var(--rule)}.layers button{display:grid;grid-template-columns:34cqw 1fr;width:100%;text-align:left;padding:.95cqw 0;line-height:1.3;opacity:.6;transition:opacity .3s,color .3s}.layers .set-in button{opacity:1}.layers .now b{color:var(--red)}
+.build .range{position:static}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw}.tiers li{border-top:.3cqw solid currentcolor;padding-top:1cqw;font-weight:600;opacity:.35;transition:opacity .3s,color .3s}.in .tiers li{padding-top:1cqw}.tiers .now{opacity:1;color:var(--red)}
 .in .plans .chip{margin-left:0}
 /* before and after */
@@ -171,10 +172,6 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
 .inside header p{max-width:46cqw!important}
 .hour{position:absolute!important;z-index:1;left:7cqw;right:7cqw;bottom:14.6cqw;color:#fff;display:flex;gap:2.4cqw;align-items:baseline}.hour b{font:400 4.6cqw/1 Marcellus,serif;min-width:19cqw}.hour span{font-weight:500}.right .hour{justify-content:flex-start}
 .site .in>header{position:relative;z-index:1;color:var(--tx)}.site .in>.range{z-index:1}.site h2{color:inherit}.site .range{color:#fff;bottom:7cqw}.site .range input::-webkit-slider-runnable-track{background:currentcolor}.site .range input::-moz-range-track{background:currentcolor}.site .foot{color:#fff}.site .range input::-webkit-slider-thumb{background:#ffcf6b}.site .range input::-moz-range-thumb{background:#ffcf6b}
-/* the floor put together */
-.build .stack{height:177.51cqw;aspect-ratio:1815/3734;left:26.43cqw;top:-49.24cqw;transform-origin:50% 86%}
-.drop .lay{transition:none;position:absolute;inset:0}.in .drop .lay img{inset:auto;height:auto}.in .drop .whole{inset:71.4247% auto auto 2.2039%;width:95.6474%;height:auto;opacity:0}
-.steps{position:absolute!important;left:7cqw;top:20cqw}.steps li{position:absolute;left:0;white-space:nowrap;font-weight:600;border-top:1px solid var(--rule);padding-top:1cqw;width:33cqw;transition:color .3s,opacity .4s}.steps .now{color:var(--red)}.steps.done li{opacity:0}
 .build .range .chip{margin:0;min-width:13cqw;text-align:center}
 .key.three{grid-template-columns:repeat(3,1fr)}
 /* cover: the lines of the drawing brighten softly around the pointer */
@@ -184,6 +181,7 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
 @container (max-width:460px){
   .in{font-size:2.95cqw;line-height:1.36;gap:2.3cqw;padding:6cqw 6cqw 8.5cqw}.in header p{max-width:none;margin-top:1.2cqw}
   .in figcaption,.foot,.det li,.key,.contents small,.contents .w,.when button,.strip span,.names button{font-size:2.6cqw;line-height:1.28}.in .finder figcaption{font-size:3.2cqw}
+  .film{aspect-ratio:1920/1130;margin:-2cqw -6cqw -1cqw!important}.layers button{padding:.35cqw 0}.build .in{gap:1.4cqw}
   .wide{margin:0 -4cqw!important}.walk .plan{margin-top:1cqw}
   .key>div{grid-template-columns:7cqw 1fr}.foot{left:6cqw;right:6cqw;bottom:2.8cqw}
   .opener>.in>.photo:first-child,.bleed>.in>.photo:first-child,.profile .photo:first-child{margin:-6cqw -6cqw 0}.panel{margin:-6cqw -6cqw 0;padding:4cqw 9cqw}
