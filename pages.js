@@ -10,7 +10,8 @@
             data([[label, value]])       a ruled table
             key([[code, text]])          a drawing legend */
 
-const src = n => `assets/img/${n}.webp`;
+/* pages show a light copy from assets/img/s when there is one; the magnifying glass and close-up fetch the full drawing */
+const src = n => `assets/img/${SMALL.has(n) ? 's/' : ''}${n}.webp`;
 const img = (n, alt = '', c = '') => `<img class="${c}" src="${src(n)}" alt="${alt}" loading="lazy" draggable="false">`;
 const ratio = n => RATIO[n] || 1.5;
 const shut = (n, t, alt = t) => `<div class="zoom" style="--r:${ratio(n)}">${img(n, alt)}</div>${t ? `<figcaption>${t}</figcaption>` : ''}`;
@@ -66,10 +67,6 @@ const HOUSE = {
     half: [box(453, 300, 479, 710), box(1522, 300, 1547, 710), box(489, 312, 579, 474), box(1422, 312, 1511, 474)],
     lamps: [[700, 300, 579, 925], [1100, 300, 925, 1184], [1300, 300, 1200, 1406], [700, 497, 594, 925], [1000, 497, 818, 1203], [1300, 497, 1203, 1406]] } };
 const poly = p => 'M' + p.map((v, i) => (i && i % 2 === 0 ? 'L' : i ? ' ' : '') + v).join('') + 'Z';
-let suns = 0;
-const rays = (k, view, style = '', soft = 0) => { const h = HOUSE[k], u = ++suns; return `<svg class="rays" data-house="${k}" viewBox="${view}" style="${style}" aria-hidden="true"><defs><clipPath id="clip-r${u}"><path clip-rule="evenodd" d="${h.rooms.map(poly).join('')}"/></clipPath>${soft ? `<filter id="glow-f${u}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${soft}"/></filter>` : ''}
-  ${h.lamps.map(([x, y], i) => `<radialGradient id="glow-l${u}-${i}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y + 8}" r="250" gradientTransform="translate(0 ${y * -.02})"><stop offset="0" stop-color="#ffd48c"/><stop offset=".35" stop-color="#d9a35c" stop-opacity=".92"/><stop offset="1" stop-color="#8a5a34" stop-opacity=".12"/></radialGradient>`).join('')}</defs>
-  <g clip-path="url(#clip-r${u})"><rect class="sunlit" width="2000" height="712"/><g ${soft ? `filter="url(#glow-f${u})"` : ''}><path class="cast"/><path class="cast slats"/></g>${h.lamps.map(([, y, a, b], i) => `<rect class="lampglow" x="${a}" y="${y}" width="${b - a}" height="${y < 400 ? 187 : 205}" fill="url(#glow-l${u}-${i})"/>`).join('')}</g></svg>`; };
 
 /* internship: the layers of the floor, from the base up; each sits 18.003% of the drawing above the last */
 const FLOOR = [['base', 'Base', 2.2681, 72.368, 95.5234], ['walls', 'Walls', 3.8675, 53.5552, 93.9241], ['glass', 'Windows and glazing', 2.2681, 35.449, 93.5461], ['cabinets', 'Cabinets', 13.4053, 20.2546, 77.989], ['furniture', 'Furniture', 5.4668, .947, 88.1665]];   // file, name, left, top, width in % of the exploded drawing
@@ -103,7 +100,7 @@ add('profile',
   window.PORTRAIT ? photo(PORTRAIT, '', 1).replace('alt=""', 'alt="Portrait of Khushi Vijay"') : '<div class="plaque"><p>Khushi<br>Vijay</p></div>',   // the portrait: set PORTRAIT in phone.js to the name of a picture in assets/img
   head('Profile', 'I am a space design student at Anant National University, with a minor in fashion communication. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'),
   `<ol class="when">${[[3, 'May', 'Goa Artist Residency'], [13, 'Summer', 'Internship'], [29, 'October', 'Restaurant'], [19, 'November', 'Youth Centre']].map(([p, m, t]) => `<li><button data-go="${p}"><b>${m} 2026</b><span>${t}</span></button></li>`).join('')}</ol>`,
-  data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, Rhino, Illustrator, Photoshop, Canva']]));
+  data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, SketchUp, Rhino, Illustrator, Photoshop, Canva']]));
 
 { const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Résumé', 'Education, experience, software', '']];
 add('contents navy', head('Contents'),
@@ -117,17 +114,13 @@ add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two fl
 add('parch brim', head('Four sides', 'Tall timber louvres screen the front and rear. The two sides open onto a railed verandah.'),
   swap('go-front', 'Front elevation, 1:50', 'go-rear', 'Rear elevation, 1:50', 'See the front', 'See the rear'), swap('go-left', 'Left side elevation, 1:50', 'go-right', 'Right side elevation, 1:50', 'See the left side', 'See the right side'));
 
-{ const L = { a: [15.996, 31.539, 'a'], b: [153.511, 31.804, 'b'] };   // where the house stands on each strip, in cqw
-  const outline = k => { const [x, w, h] = L[k], u = w / 2000, e = h === 'a' ? [[435, 298], [890, 60], [1110, 60], [1565, 298], [1547, 298], [1547, 712], [453, 712], [453, 298]] : [[371, 298], [890, 60], [1110, 60], [1630, 298], [1604, 298], [1596, 480], [1596, 712], [404, 712], [404, 480], [396, 298]]; return e.map(([X, Y]) => `${((x + X * u) / 2).toFixed(3)}% calc(100% - ${((712 - Y) * u).toFixed(3)}cqw)`).join(); };
-  const strip = (n, at, names, k) => `<div class="land" style="top:${at}cqw"><img src="${src(n)}" alt="Site sectional elevation" draggable="false"><img class="own" src="${src(n)}" alt="" draggable="false" style="clip-path:polygon(${outline(k)})">${rays(k, '0 0 2000 712', `left:${L[k][0]}cqw;bottom:0;width:${L[k][1]}cqw`)}<i class="soil"></i>${names.map(([t, x], i) => `<span class="${i ? '' : 'us'}" style="left:${x}cqw">${t}</span>`).join('')}</div>`;
-  const land = strip('go-day1', 60, [['Residency', 32], ['Agro museum', 86], ['Building under construction', 138], ['Cowshed museum', 167]], 'a') + strip('go-day3', 101, [['Residency', 169], ['Existing guest houses', 14], ['Agro museum', 84], ['Café', 153]], 'b');
-  const day = a => `<label class="range"><span>Morning</span><input type="range" class="day" min="0" max="100" step=".5" value="36" aria-label="${a}"><span>Night</span></label>`, sky = '<div class="sky"><i class="stars"></i><i class="sun"></i></div>';
-  add('site', sky, land, head('One day on the land', 'Move the sun. Both site sections run across the two pages.'), day('Move the sun across the site'));
-  add('site', sky, land, day('Move the sun across the site'));
-  /* the same sun, close up: section B-B across both pages, with real shadows worked out from the cut walls, slabs and roof */
-  const scene = `<div class="near"><img class="grove" src="${src('go-grove')}" alt="" draggable="false"><img src="${src('go-house')}" alt="Section B-B" draggable="false">${rays('b', '300 0 1400 712.5', 'inset:0', 2.2)}<svg class="panes" viewBox="300 0 1400 712.5" aria-hidden="true"><path d="M1127 359h55v70h-55zM1203 359h197v70h-197zM819 556h133v70h-133z"/></svg></div><i class="earth"></i>`;
-  add('site inside', sky, scene, head('Light in the house', 'Move the sun and watch the light travel through the open court.'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house'));
-  add('site inside', sky, scene, '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house')); }
+/* the sun pages are each drawn on one canvas by magazine.js */
+{ const day = a => `<label class="range"><span>Morning</span><input type="range" class="day" min="0" max="100" step=".5" value="36" aria-label="${a}"><span>Night</span></label>`, scene = (k, t) => `<canvas class="light" data-scene="${k}" role="img" aria-label="${t}"></canvas>`;
+  const names = [[60, [['Residency', 32], ['Agro museum', 86], ['Building under construction', 138], ['Cowshed museum', 167]]], [101, [['Residency', 169], ['Existing guest houses', 14], ['Agro museum', 84], ['Café', 153]]]].map(([at, list]) => `<div class="land" style="top:${at}cqw">${list.map(([t, x], i) => `<span class="${i ? '' : 'us'}" style="left:${x}cqw">${t}</span>`).join('')}</div>`).join('');
+  add('site', scene('land', 'Site sectional elevations'), names, head('One day on the land', 'Move the sun. Both site sections run across the two pages.'), day('Move the sun across the site'));
+  add('site', scene('land', 'Site sectional elevations'), names, day('Move the sun across the site'));
+  add('site inside', scene('house', 'Section B-B'), head('Light in the house', 'Move the sun and watch the light travel through the open court.'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house'));
+  add('site inside', scene('house', 'Section B-B'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house')); }
 
 add('parch', head('Ground floor'), fig('go-gf', 'Ground floor plan, 1:50'),
   '<p>Living, dining and the studio open onto the skylit court, with the kitchen and stair along the back.</p>');
@@ -220,13 +213,12 @@ add('bleed board', photo('rs-board', '', 1),
 
 /* ---------- 37–39  Résumé and back cover ----------
    The phone number is kept out of this file because the repository is public; phone.js supplies it. */
-add('cv', head('Khushi Vijay', 'Space design student with a minor in fashion communication.'),
-  '<h3>Education</h3>', data([['University', 'Anant National University'], ['Course', 'Space Design, currently Semester 6'], ['Minor', 'Fashion communication']]),
-  '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Apartment renovations and a commercial jewellery store, including the layout, lighting and electrical drawings and isometrics for a private residence.']]),
+add('cv', head('Khushi Vijay', 'Space design student with a minor in fashion communication. Speaks Hindi and English.'),
+  '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design, currently Semester 6. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
+  '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Apartment renovations and a commercial jewellery store, including the layout, lighting and electrical drawings and isometrics for a private residence.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]));
+add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.']]),
+  '<h3>College events</h3>', data([['Led', 'Vasant Panchami 2025 and 2026, IKSP 2025, Run and Roast 2025, student check-ins, hostel events'], ['Volunteered', 'TEDx 2025, Bloom Love Aaj Kal 2025, Janmashtami 2025']]),
+  '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'SketchUp', 'Rhino', 'Illustrator', 'Photoshop', 'Canva', 'Excel', 'Word', 'Sheets'].map(t => `<li>${t}</li>`).join('')}</ul>`,
   '<h3>Contact</h3>', data([['Email', '<a href="mailto:khushi.v2110@gmail.com">khushi.v2110@gmail.com</a>'], ...(window.PHONE ? [['Phone', `<a href="tel:+91${PHONE}">${PHONE.slice(0, 5)} ${PHONE.slice(5)}</a>`]] : [])]));
-add('cv sky', '<h3>Projects</h3>', data([['November 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['October 2026', '<button class="link" data-go="29">Restaurant</button>Ceiling design, services and assembly details.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.']]),
-  '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'Rhino', 'Illustrator', 'Photoshop', 'Canva'].map(t => `<li>${t}</li>`).join('')}</ul>`,
-  '<h3>Drawing and documentation</h3>', data([['Design', 'Plans, sections, elevations, axonometrics'], ['Technical', 'Reflected ceiling plans, lighting layouts, electrical routing, assembly details'], ['Presentation', 'Exploded drawings, perspective sections, sheet layout']]),
-  '<h3>Languages</h3>', `<ul class="tags"><li>Hindi</li><li>English</li></ul>`);
 
 add('back', '<p><b>Khushi Vijay</b><br>Interior Design Portfolio<br>2026</p>');

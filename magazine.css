@@ -145,21 +145,13 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
 .half.parch .plan{margin-top:7cqw}.walk .names{gap:.9cqw}.in .walk .names button{font-size:2cqw;padding:.9cqw 1.4cqw}
 /* the land across two pages, morning to night */
 .site .in{overflow:hidden}.pg.site{background:#d9e4ea;color:var(--ink)}
-.in>.sky{position:absolute!important;inset:0;background:linear-gradient(var(--s1),var(--s2) 82%)}
-.sun{opacity:var(--up,1);position:absolute;width:17cqw;height:17cqw;margin:-8.5cqw;border-radius:50%;background:var(--sc);left:var(--sx);top:var(--sy);box-shadow:0 0 14cqw 5cqw color-mix(in srgb,var(--sc) 45%,transparent)}
-.stars{position:absolute;inset:0;opacity:var(--st);background:radial-gradient(circle at 12% 9%,#fff .22cqw,transparent .3cqw),radial-gradient(circle at 33% 20%,#fff .16cqw,transparent .24cqw),radial-gradient(circle at 52% 7%,#fff .2cqw,transparent .28cqw),radial-gradient(circle at 71% 26%,#fff .22cqw,transparent .3cqw),radial-gradient(circle at 88% 12%,#fff .17cqw,transparent .25cqw),radial-gradient(circle at 21% 33%,#fff .17cqw,transparent .25cqw),radial-gradient(circle at 61% 36%,#fff .16cqw,transparent .24cqw),radial-gradient(circle at 94% 34%,#fff .2cqw,transparent .28cqw)}
 .in>.land{position:absolute!important;left:0;width:200cqw;height:0}.right .in>.land{left:-100cqw}
-.land img{position:absolute;left:0;bottom:0;width:100%;filter:brightness(var(--br))}
-.soil{position:absolute;left:0;top:-.15cqw;width:100%;height:5.6cqw;background:var(--so)}
 .land span{position:absolute;top:1.3cqw;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:2.1cqw;line-height:3cqw}.land .us{font-weight:700}
-.land .own{filter:none}.rays{position:absolute;mix-blend-mode:hard-light;pointer-events:none}.land,.near{isolation:auto}
-.sunlit{fill:var(--lit)}.cast{fill:var(--dim)}.slats{fill-opacity:.6}.lampglow{opacity:var(--wa);mix-blend-mode:screen}.rays g{isolation:isolate}
 /* the house close up: 1400 units of the section across two pages */
-.in>.near{position:absolute!important;left:0;bottom:21cqw;width:200cqw;aspect-ratio:3641/1853}.right .in>.near{left:-100cqw}.near img{position:absolute;inset:0;width:100%;height:100%}.near .grove{filter:brightness(var(--br));mask-image:linear-gradient(transparent,#000 12%)}.near .rays,.panes{width:100%;height:100%}.panes{position:absolute;inset:0;mix-blend-mode:multiply;fill:#2c3a60;opacity:calc(var(--wa)*.92)}.site header{transition:color .5s}.torchlight{transition:opacity .5s}
-.in>.earth{position:absolute!important;left:0;right:0;bottom:0;height:21.2cqw;background:var(--so)}
+.in>.light{position:absolute!important;inset:0;width:100%;height:100%}.site header{transition:color .5s}.torchlight{transition:opacity .5s}
 .inside header p{max-width:46cqw!important}
 .hour{position:absolute!important;z-index:1;left:7cqw;right:7cqw;bottom:14.6cqw;color:#fff;display:flex;gap:2.4cqw;align-items:baseline}.hour b{font:400 4.6cqw/1 Marcellus,serif;min-width:19cqw}.hour span{font-weight:500}.right .hour{justify-content:flex-start}
-.left .stars{top:24cqw}.site .in>header{position:relative;z-index:1;color:var(--tx)}.land:nth-of-type(3) .soil{height:40cqw}.site .in>.range{z-index:1}.site h2{color:inherit}.site .range{color:#fff;bottom:7cqw}.site .range input::-webkit-slider-runnable-track{background:currentcolor}.site .range input::-moz-range-track{background:currentcolor}.site .foot{color:#fff}.site .range input::-webkit-slider-thumb{background:#ffcf6b}.site .range input::-moz-range-thumb{background:#ffcf6b}
+.site .in>header{position:relative;z-index:1;color:var(--tx)}.site .in>.range{z-index:1}.site h2{color:inherit}.site .range{color:#fff;bottom:7cqw}.site .range input::-webkit-slider-runnable-track{background:currentcolor}.site .range input::-moz-range-track{background:currentcolor}.site .foot{color:#fff}.site .range input::-webkit-slider-thumb{background:#ffcf6b}.site .range input::-moz-range-thumb{background:#ffcf6b}
 /* the floor put together */
 .build .stack{height:177.51cqw;aspect-ratio:1815/3734;left:26.43cqw;top:-49.24cqw;transform-origin:50% 86%}
 .drop .lay{transition:none;position:absolute;inset:0}.in .drop .lay img{inset:auto;height:auto}.in .drop .whole{inset:71.4247% auto auto 2.2039%;width:95.6474%;height:auto;opacity:0}
@@ -178,7 +170,7 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
   .opener>.in>.photo:first-child,.bleed>.in>.photo:first-child,.profile .photo:first-child{margin:-6cqw -6cqw 0}.panel{margin:-6cqw -6cqw 0;padding:4cqw 9cqw}
   .cv .in{font-size:3.1cqw}.name p,.back p{font-size:3.1cqw}
   
-  .cv h3{margin-top:2.6cqw}.in .chip{padding:2.4cqw 3.4cqw}.names{gap:1cqw;margin-top:1cqw!important}.in .names button{padding:1.1cqw 1.6cqw;font-size:2.5cqw}.half .in{gap:1cqw}.in .finder figcaption{margin-top:1cqw}.finder .plan{margin-left:1cqw}.half.parch .plan{margin-top:3cqw}.walk .names{gap:.8cqw}.in .walk .names button{font-size:2.35cqw;padding:.8cqw 1cqw}.dusk header{min-height:12cqw}.spots ol{margin-top:1cqw}.in .spots li button{padding:.5cqw 0;font-size:2.4cqw}.spots li button{font-size:2.6cqw}.land span{font-size:2.35cqw}.hour{left:6cqw;right:6cqw;bottom:16.6cqw}.hour b{font-size:4.2cqw;min-width:17cqw}.inside .range{bottom:4.6cqw!important}.brim .fig,.brim .swap{margin:0 -6cqw!important}.brim figcaption{margin-left:6cqw;margin-right:6cqw}.spot{width:6.4cqw;height:6.4cqw;margin:-3.2cqw}.finder.e .plan{margin-left:-6cqw}
+  .cv h3{margin-top:1.4cqw}.in .chip{padding:2.4cqw 3.4cqw}.names{gap:1cqw;margin-top:1cqw!important}.in .names button{padding:1.1cqw 1.6cqw;font-size:2.5cqw}.half .in{gap:1cqw}.in .finder figcaption{margin-top:1cqw}.finder .plan{margin-left:1cqw}.half.parch .plan{margin-top:3cqw}.walk .names{gap:.8cqw}.in .walk .names button{font-size:2.35cqw;padding:.8cqw 1cqw}.dusk header{min-height:12cqw}.spots ol{margin-top:1cqw}.in .spots li button{padding:.5cqw 0;font-size:2.4cqw}.spots li button{font-size:2.6cqw}.land span{font-size:2.35cqw}.hour{left:6cqw;right:6cqw;bottom:16.6cqw}.hour b{font-size:4.2cqw;min-width:17cqw}.inside .range{bottom:4.6cqw!important}.brim .fig,.brim .swap{margin:0 -6cqw!important}.brim figcaption{margin-left:6cqw;margin-right:6cqw}.spot{width:6.4cqw;height:6.4cqw;margin:-3.2cqw}.finder.e .plan{margin-left:-6cqw}
 }
 
 /* overlays */

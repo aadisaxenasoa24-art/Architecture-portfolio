@@ -25,7 +25,7 @@
   flip.loadFromHTML(pages);
 
   const loaded = new Set();
-  const warm = i => { for (let k = Math.max(0, i - 3); k <= Math.min(last, i + 5); k++) if (!loaded.has(k)) { loaded.add(k); for (const m of PAGES[k].html.matchAll(/assets\/img\/[\w-]+\.webp/g)) new Image().src = m[0]; } };
+  const warm = i => { for (let k = Math.max(0, i - 3); k <= Math.min(last, i + 5); k++) if (!loaded.has(k)) { loaded.add(k); for (const m of PAGES[k].html.matchAll(/assets\/img\/[\w\/-]+\.webp/g)) new Image().src = m[0]; } };
 
   $('#tabs').innerHTML = SECTIONS.filter(s => s.tab).map(s => `<button class="tab ${s.id === 'contents' ? 'keep' : ''}" data-go="${s.page}">${s.name}</button>`).join('');
   let lit = true, reveal = () => {}, tip = () => {};
@@ -99,7 +99,7 @@
     glass.style.transform = `translate(${x - R}px,${y - R}px)`; inGlass.style.transform = `translate(${R - (x - r.left) * power}px,${R - (y - r.top) * power}px) scale(${power})`; };
   const fill = () => { const i = flip.getCurrentPageIndex(), two = !single, r = book.getBoundingClientRect(), list = two ? (i === 0 ? [null, 0] : i >= last ? [last, null] : [i, i + 1]) : [i];
     inGlass.style.width = r.width + 'px'; inGlass.style.height = r.height + 'px';
-    inGlass.innerHTML = list.map(k => k === null ? '<section class="mini none"></section>' : pageHtml(k)).join(''); $$('.mini', inGlass).forEach(m => m.style.width = 100 / list.length + '%'); $$('img', inGlass).forEach(m => m.loading = 'eager'); };
+    inGlass.innerHTML = list.map(k => k === null ? '<section class="mini none"></section>' : pageHtml(k)).join(''); $$('.mini', inGlass).forEach(m => m.style.width = 100 / list.length + '%'); full(inGlass); };
   const look = (x, y, type = 'mouse') => { looking = true; lastType = type; fill(); glass.hidden = false; put({ clientX: x, clientY: y, pointerType: type }); requestAnimationFrame(() => glass.classList.add('up')); document.body.classList.add('looking'); };
   const away = () => { if (!looking) return; looking = kept = false; glass.classList.remove('up'); glass.hidden = true; inGlass.innerHTML = ''; document.body.classList.remove('looking'); $('#look').setAttribute('aria-pressed', false); };
   $('#look').onclick = e => { if (looking) { away(); return; } if (!e.detail) { closer(1.8, .25, .3); return; } const r = book.getBoundingClientRect(); look(r.left + r.width / 2, r.top + r.height / 2, lastType === 'mouse' ? 'mouse' : 'touch'); kept = true; $('#look').setAttribute('aria-pressed', true); };
@@ -125,6 +125,9 @@
     cargo.style.width = size[0] + 'px'; cargo.style.height = size[1] + 'px';
     at = { s, x: W / 2 - w * s * fx, y: H / 2 - w / r * s * fy }; place();
   };
+  /* close up, each light copy is exchanged for the full drawing as soon as that has arrived */
+  const full = root => { $$('img', root).forEach(m => { m.loading = 'eager'; const s = m.getAttribute('src'); if (s.includes('/s/')) { const b = new Image(); b.onload = () => m.src = b.src; b.src = s.replace('/s/', '/'); } }); dress(root, 2); };
+  let dress = () => {};
   let copies = 0;   // a page as it is now: lights on, layers settled; drawing references are renamed so they stay unique
   const copy = i => { const k = 'c' + ++copies + '-'; return $('.pg', pages[i]).outerHTML.replace(/ id="(?!glow-|clip-)[\w-]+"/g, '').replace(/id="(glow|clip)-/g, `id="${k}$1-`).replace(/url\((&quot;)?#/g, `url($1#${k}`); };
   const pageHtml = i => `<section class="mini ${i % 2 ? 'left' : 'right'}" inert>${copy(i)}</section>`;
@@ -132,7 +135,7 @@
     away(); const i = flip.getCurrentPageIndex(), two = !single && i && i < last;
     show((two ? [i, i + 1] : [i]).map(pageHtml).join(''), two ? 1.5 : .75, two ? `Pages ${i} and ${i + 1}` : i && i < last ? `Page ${i}` : 'Cover', s, fx, fy);
     if (!two) $('.mini', cargo).style.width = '100%';
-    $$('img', cargo).forEach(m => m.loading = 'eager');
+    full(cargo);
   };
   pan.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), e.clientX, e.clientY); }, { passive: false });
   pan.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); pan.setPointerCapture(e.pointerId); gap = 0; if (ptr.size === 1) moved = 0; });
@@ -159,7 +162,7 @@
       const spreads = [[0]]; for (let i = 1; i < last; i += 2) spreads.push([i, i + 1]); spreads.push([last]);
       thumbs.innerHTML = spreads.map(s => `<div class="th" data-page="${s[0]}" role="button" tabindex="0" aria-label="Go to page ${s[0]}"><div inert>${s.map(i => `<section class="mini ${i % 2 ? 'left' : 'right'}">${copy(i)}</section>`).join('')}</div></div>`).join('');
     }
-    sheet.showModal();
+    sheet.showModal(); dress(thumbs, 1);
   };
   const jump = e => { const t = e.target.closest('.th'); if (t) { sheet.close(); go(+t.dataset.page); } };
   thumbs.onclick = jump; thumbs.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(e); } };
@@ -185,11 +188,11 @@
     const step = t => { frac += Math.max(0, t - was) / 75; drop.value = frac; was = t; settle(); if (frac < 100) run = requestAnimationFrame(step); else stop(); }; run = requestAnimationFrame(step); };
   drop.oninput = () => { stop(); settle(); }; settle();
   const buildPage = PAGES.findIndex(p => p.cls.startsWith('build'));
-  reveal = i => { const open = i === buildPage || (!single && i + 1 === buildPage); if (open && !shown) { shown = true; drop.value = 0; settle(); setTimeout(() => { if (shown) start(); }, calm ? 0 : 900); } else if (!open) { shown = false; stop(); } };
+  reveal = i => { const open = i === buildPage || (!single && i + 1 === buildPage); if (open && !shown) { shown = true; drop.value = 0; settle(); } else if (!open) { shown = false; stop(); } };
 
   /* ---- the sun in Goa: one sun for the land and for the house ----
      Light travels along the plane of the section. Every cut wall, slab and roof is swept away from the sun to give its shadow;
-     what is left inside the rooms is sunlight. */
+     what is left inside the rooms is sunlight. Each page is one canvas, and only the pages on show are drawn. */
   const days = $$('.day', book), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const between = (list, v) => { const n = Math.max(1, list.findIndex(s => s[0] >= v)), a = list[n - 1], b = list[n]; return [a, b, (v - a[0]) / (b[0] - a[0])]; };
   const SKY = [ // time, top, horizon, disc, soil, text, trees, stars, lamps, sunlight in rooms, shade in rooms
@@ -206,21 +209,57 @@
   /* outlines are all wound the same way so overlapping shadows add up */
   const wound = p => { let a = 0; for (let i = 0; i < p.length; i += 2) a += p[i] * p[(i + 3) % p.length] - p[(i + 2) % p.length] * p[i + 1]; if (a < 0) { const q = []; for (let i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]); return q; } return p; };
   const SOLID = Object.fromEntries(Object.entries(HOUSE).map(([k, h]) => [k, [h.cut.map(wound), h.half.map(wound)]]));
-  let sunJob = 0;
-  const sky = v => {
-    const [a, b, t] = between(SKY, v), c = k => `rgb(${mix(a[k], b[k], t)})`, f = k => (a[k] + (b[k] - a[k]) * t).toFixed(3), clip01 = x => Math.min(1, Math.max(0, x));
-    const night = v > 77, th = Math.PI * (night ? .24 + .24 * (v - 77) / 23 : .06 + .88 * v / 76), dir = [Math.cos(th), Math.sin(th)], up = night ? clip01((v - 78) / 6) : clip01((76.5 - v) / 4);
-    $$('.site', book).forEach(p => { const set = (k, w) => p.style.setProperty(k, w), right = p.parentNode.classList.contains('right'), near = p.classList.contains('inside');
-      set('--s1', c(1)); set('--s2', c(2)); set('--sc', c(3)); set('--so', c(4)); set('--tx', v < 69 ? '#1d2126' : '#fff'); set('--br', f(6)); set('--st', f(7)); set('--wa', f(8)); set('--up', up); set('--lit', c(9)); set('--dim', c(10));
-      set('--sx', 100 - 88 * dir[0] - (right ? 100 : 0) + 'cqw'); set('--sy', (near ? 60 - 51 * dir[1] : 62 - 46 * dir[1]) + 'cqw'); });
-    for (const k in SOLID) { const hard = cast(SOLID[k][0], dir), slats = cast(SOLID[k][1], dir); $$(`.rays[data-house="${k}"]`, book).forEach(s => { const [p, q] = $$('.cast', s); p.setAttribute('d', hard); q.setAttribute('d', slats); }); }
-    const h = v < 76 ? 6.25 + v / 76 * 12.25 : 18.5 + (v - 76) / 24 * 4, m = Math.round(h * 12) * 5, H = Math.floor(m / 60);
-    $$('.hour', book).forEach(p => { p.firstChild.textContent = `${(H + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; p.lastChild.textContent = SAYING.findLast(s => s[0] <= v)[1]; });
-    days.forEach(d => { if (+d.value !== +v) d.value = v; d.setAttribute('value', v); });
+  const LAND = [[60, 'go-day1', 581 / 7200, 5.6], [101, 'go-day3', 584 / 7200, 40]], STANDS = { left: ['a', 15.996, 31.539, 60], right: ['b', 153.511, 31.804, 101] };   // height on the page, picture, shape, soil; where the house stands, in hundredths of a page
+  const OUT = { a: [435, 298, 890, 60, 1110, 60, 1565, 298, 1547, 298, 1547, 712, 453, 712, 453, 298], b: [371, 298, 890, 60, 1110, 60, 1630, 298, 1604, 298, 1596, 480, 1596, 712, 404, 712, 404, 480, 396, 298] };
+  const STARS = [[12, 9, .26], [33, 20, .2], [52, 7, .24], [71, 26, .26], [88, 12, .21], [21, 33, .21], [61, 36, .2], [94, 34, .24]], PANES = new Path2D('M1127 359h55v70h-55zM1203 359h197v70h-197zM819 556h133v70h-133z');
+  const ROOMSHAPE = {}, board = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), pics = {};
+  for (const k in HOUSE) { ROOMSHAPE[k] = new Path2D(HOUSE[k].rooms.map(poly).join('')); }
+  const pic = n => pics[n] ||= new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = `assets/img/${n}.webp`; });
+  let sun = 36, shade = { v: -1 }, spare;
+  /* the parts that never change are prepared once for each canvas: what stands behind, and what is lit by its own lamps */
+  const ready = async (cv, W) => {
+    const land = cv.dataset.scene === 'land', side = cv.closest('.right') ? 'right' : 'left', H = Math.round(W * 4 / 3), u = W / 100, off = side === 'right' ? -W : 0;
+    const back = board(W, H), front = board(W, H), B = back.getContext('2d'), F = front.getContext('2d');
+    if (land) { const im = await Promise.all(LAND.map(l => pic(l[1]))); LAND.forEach(([at, , r], i) => im[i] && B.drawImage(im[i], off, (at - 200 * r) * u, 200 * u, 200 * r * u));
+      const [k, x, w, at] = STANDS[side], s = w / 2000 * u; F.save(); F.translate(off + x * u, at * u - 712 * s); F.scale(s, s); F.clip(new Path2D(poly(OUT[k]))); F.setTransform(1, 0, 0, 1, 0, 0); F.drawImage(back, 0, 0); F.restore(); }
+    else { const [g, h] = await Promise.all([pic('go-grove'), pic('go-house')]), t = 200 * 1853 / 3641, y = (400 / 3 - 21 - t) * u; if (g) B.drawImage(g, off, y, 2 * W, t * u);
+      B.globalCompositeOperation = 'destination-in'; const fade = B.createLinearGradient(0, y, 0, y + t * u * .12); fade.addColorStop(0, '#0000'); fade.addColorStop(1, '#000'); B.fillStyle = fade; B.fillRect(0, 0, W, H); if (h) F.drawImage(h, off, y, 2 * W, t * u); }
+    return { land, side, W, H, u, off, back, front, glow: board(W >> 1, H >> 1) };
   };
-  let drift = 0; const still = () => { cancelAnimationFrame(drift); drift = 0; };
-  days.forEach(d => d.oninput = () => { still(); const v = +d.value; cancelAnimationFrame(sunJob); sunJob = requestAnimationFrame(() => sky(v)); }); sky(36);
-  const dawn = () => { still(); if (calm) return; const t0 = performance.now(); const step = t => { const v = Math.min(68, Math.max(0, t - t0) / 90); sky(v); drift = v < 68 ? requestAnimationFrame(step) : 0; }; drift = requestAnimationFrame(step); };
+  const shadows = v => { if (shade.v === v) return shade; const night = v > 77, th = Math.PI * (night ? .39 + .09 * (v - 77) / 23 : .06 + .88 * v / 76), dir = [Math.cos(th), Math.sin(th)]; shade = { v, dir }; for (const k in SOLID) shade[k] = SOLID[k].map(l => new Path2D(cast(l, dir))); return shade; };
+  const small = q => { const W = Math.min(q.W, 560), H = Math.round(W * 4 / 3), fit = b => { const s = board(W, H); s.getContext('2d').drawImage(b, 0, 0, W, H); return s; }; return { ...q, W, H, u: W / 100, off: q.off && -W, back: fit(q.back), front: fit(q.front), glow: board(W >> 1, H >> 1) }; };
+  const draw = (cv, v, quick) => {   // quick: a smaller picture while the sun is moving, the sharp one as soon as it rests
+    if (!cv.kit) return; const q = quick ? cv.kit.small ||= small(cv.kit) : cv.kit; if (cv.width !== q.W) { cv.width = q.W; cv.height = q.H; } const { land, side, W, H, u, off } = q, c = cv.getContext('2d'), [a, b, t] = between(SKY, v), col = k => `rgb(${mix(a[k], b[k], t)})`, num = k => a[k] + (b[k] - a[k]) * t, clip01 = x => Math.min(1, Math.max(0, x)), S = shadows(v), [dx, dy] = S.dir;
+    const sky = c.createLinearGradient(0, 0, 0, H * .82); sky.addColorStop(0, col(1)); sky.addColorStop(1, col(2)); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    const up = v > 77 ? clip01((v - 78) / 6) : clip01((76.5 - v) / 4), st = num(7), x = (100 - 88 * dx) * u + off, y = (land ? 62 - 46 * dy : 60 - 51 * dy) * u, [r, g, l] = mix(a[3], b[3], t);
+    if (st > .01) { c.globalAlpha = st; c.fillStyle = '#fff'; for (const [X, Y, R] of STARS) { c.beginPath(); c.arc(X * u, (Y * 1.1 + (side === 'left' ? 24 : 0)) * u, R * u, 0, 7); c.fill(); } }
+    c.globalAlpha = up; const halo = c.createRadialGradient(x, y, 7 * u, x, y, 26 * u); halo.addColorStop(0, `rgba(${r},${g},${l},.5)`); halo.addColorStop(.45, `rgba(${r},${g},${l},.2)`); halo.addColorStop(1, `rgba(${r},${g},${l},0)`); c.fillStyle = halo; c.fillRect(x - 26 * u, y - 26 * u, 52 * u, 52 * u); c.fillStyle = col(3); c.beginPath(); c.arc(x, y, 8.5 * u, 0, 7); c.fill(); c.globalAlpha = 1;
+    const dark = 1 - num(6); if (dark < .01) c.drawImage(q.back, 0, 0); else { if (!spare || spare.width !== W || spare.height !== H) spare = board(W, H); const s = spare.getContext('2d'); s.globalCompositeOperation = 'copy'; s.drawImage(q.back, 0, 0); s.globalCompositeOperation = 'source-atop'; s.fillStyle = `rgba(0,0,0,${dark})`; s.fillRect(0, 0, W, H); c.drawImage(spare, 0, 0); }
+    if (land) { c.fillStyle = col(4); for (const [at, , , h] of LAND) c.fillRect(0, (at - .15) * u, W, h * u); }
+    c.drawImage(q.front, 0, 0);
+    /* light in the rooms, at half size so its edges stay soft */
+    const [k, hx, hw, at] = land ? STANDS[side] : ['b'], s = land ? hw / 2000 * u : 2 * W / 1400, ox = land ? off + hx * u : off - 300 * s, oy = land ? at * u - 712 * s : (400 / 3 - 21) * u - 712.5 * s;
+    const G = q.glow.getContext('2d'); G.setTransform(1, 0, 0, 1, 0, 0); G.globalCompositeOperation = 'source-over'; G.globalAlpha = 1; G.fillStyle = col(9); G.fillRect(0, 0, q.glow.width, q.glow.height);
+    G.setTransform(s / 2, 0, 0, s / 2, ox / 2, oy / 2); G.fillStyle = col(10); G.fill(S[k][0]); G.globalAlpha = .6; G.fill(S[k][1]);
+    const on = num(8); if (on > .01) { G.globalAlpha = on; G.globalCompositeOperation = 'screen'; for (const [X, Y, A, Z] of HOUSE[k].lamps) { const e = G.createRadialGradient(X, Y * .98 + 8, 0, X, Y * .98 + 8, 250); e.addColorStop(0, '#ffd48c'); e.addColorStop(.35, 'rgba(217,163,92,.92)'); e.addColorStop(1, 'rgba(138,90,52,.12)'); G.fillStyle = e; G.fillRect(A, Y, Z - A, Y < 400 ? 187 : 205); } }
+    c.save(); c.setTransform(s, 0, 0, s, ox, oy); c.clip(ROOMSHAPE[k], 'evenodd'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'hard-light'; c.drawImage(q.glow, 0, 0, W, H); c.restore();
+    if (!land) { if (on > .01) { c.save(); c.setTransform(s, 0, 0, s, ox, oy); c.globalCompositeOperation = 'multiply'; c.globalAlpha = on * .92; c.fillStyle = '#2c3a60'; c.fill(PANES); c.restore(); } c.fillStyle = col(4); c.fillRect(0, (400 / 3 - 21.2) * u, W, 22 * u); }
+  };
+  const lights = $$('.light', book), indexOf = new Map(lights.map(cv => [cv, pages.indexOf(cv.closest('.page'))]));
+  const tune = async (cv, W) => { if (!W) { W = Math.min(1200, Math.round(book.clientWidth / (single ? 1 : 2) * Math.min(2, devicePixelRatio || 1))); } if (cv.at !== W) { cv.at = W; const kit = await ready(cv, W); if (cv.at !== W) return; cv.width = kit.W; cv.height = kit.H; cv.kit = kit; } draw(cv, sun); };
+  let now = -9;
+  const seen = i => { now = i; lights.forEach(cv => { const d = indexOf.get(cv) - i; if (d > -3 && d < 5) tune(cv); else if (cv.kit && (d < -8 || d > 10)) { cv.kit = null; cv.at = 0; cv.width = cv.height = 1; } }); };
+  dress = (root, k) => $$('.light', root).forEach(cv => tune(cv, k > 1 ? 1500 : 400));
+  const words = v => {
+    const site = $$('.site', book), tx = v < 69 ? '#1d2126' : '#fff'; if (site[0].tx !== tx) site.forEach(p => { p.tx = tx; p.style.setProperty('--tx', tx); });
+    const h = v < 76 ? 6.25 + v / 76 * 12.25 : 18.5 + (v - 76) / 24 * 4, m = Math.round(h * 12) * 5, H = Math.floor(m / 60), clock = `${(H + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`, say = SAYING.findLast(s => s[0] <= v)[1];
+    $$('.hour', book).forEach(p => { if (p.firstChild.textContent !== clock) p.firstChild.textContent = clock; if (p.lastChild.textContent !== say) p.lastChild.textContent = say; });
+    days.forEach(d => { if (+d.value !== v) d.value = v; d.setAttribute('value', v); });
+  };
+  let sunJob = 0;
+  let calmDown = 0;
+  const shine = all => { sunJob = 0; words(sun); lights.forEach(cv => { const d = indexOf.get(cv) - now; if (all || (d >= 0 && d < (single ? 1 : 2))) draw(cv, sun, !all); }); if (!all) { clearTimeout(calmDown); calmDown = setTimeout(() => shine(true), 180); } };
+  days.forEach(d => { d.oninput = () => { sun = +d.value; sunJob ||= requestAnimationFrame(() => shine()); }; d.onchange = () => { clearTimeout(calmDown); calmDown = setTimeout(() => shine(true), 30); }; }); words(sun);
 
   /* ---- coming home: a person walks the plan; doors open and lights come on as they arrive ---- */
   const W = window.WALK, halves = $$('.walk', book), walkPage = PAGES.findIndex(p => p.html.includes('class="finder walk w"'));
@@ -282,11 +321,10 @@
       if ('walk' in d) walkTo(d.walk); else if ('off' in d) dark(); else if (tour) { tour = null; rest = 0; btn(); } else { keep = true; tour = [...W.tour]; if (pos[0] > HALF) tour = [...W.tour.slice(12), ...W.tour.slice(0, 12)]; btn(); nextRoom(); }
     });
     for (const k in doors) drawDoor(doors[k]); drawPerson(); tell('');
-    arrive = i => { const v = shown(); if (v && !met[v] && !tour) { met[v] = 1; setTimeout(() => { if (shown() === v && !goal || (single && shown() === v && !tour)) send(v === 'w' ? 'Bedroom 1' : 'Formal living'); }, 900); } drawPerson(); if (v && (next || way.length || rest > 0) && !raf) { was = performance.now(); raf = requestAnimationFrame(tick); } };
+    arrive = i => { const v = shown(); drawPerson(); if (v && (next || way.length || rest > 0) && !raf) { was = performance.now(); raf = requestAnimationFrame(tick); } };
   }
-  /* what starts by itself when its page opens */
-  const housePage = PAGES.findIndex(p => p.cls.includes('inside')), byItself = reveal; let sunSeen = false;
-  reveal = i => { byItself(i); arrive(i); const o = i === housePage || (single && i === housePage + 1); if (o && !sunSeen) { sunSeen = true; sky(0); setTimeout(() => { if (sunSeen) dawn(); }, 900); } else if (!o) { sunSeen = false; still(); } };
+  /* nothing plays by itself: a page waits for the reader */
+  const before = reveal; reveal = i => { before(i); arrive(i); seen(i); };
   reveal(flip.getCurrentPageIndex());
 
   $$('[data-var]', book).forEach(r => r.oninput = () => r.closest('.pg').style.setProperty(r.dataset.var, r.value));
