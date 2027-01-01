@@ -59,14 +59,14 @@
      Click the right side for the next page and the left side for the one before; or swipe. With a mouse a corner can also
      be dragged. A swipe anywhere, even over a drawing, turns the page. */
   const stage = $('#stage'), glass = $('#glass'), inGlass = $('.lens div', glass);
-  const CONTROL = 'button,input,a,label,[data-walk],[data-room],[data-row]';
+  const CONTROL = 'button,input,a,label,.turn,[data-walk],[data-room],[data-row]';
   let from = null, swiped = false, hold = 0, looking = false, kept = false, power = 2.6;
-  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single || looking || n[0] === 't' || e.target.matches('input')) e.stopPropagation(); }, { capture: true, passive: true }));
+  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(n => stage.addEventListener(n, e => { if (single || looking || n[0] === 't' || e.target.closest('input,.turn')) e.stopPropagation(); }, { capture: true, passive: true }));
   addEventListener('mousemove', e => { if (looking) e.stopImmediatePropagation(); }, true);
   addEventListener('touchmove', e => { if (looking) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   stage.style.touchAction = 'none';
   stage.addEventListener('pointerdown', e => {
-    swiped = false; from = null; clearTimeout(hold); if (!e.isPrimary || e.button || e.target.matches('input')) return;
+    swiped = false; from = null; clearTimeout(hold); if (!e.isPrimary || e.button || e.target.closest('input,.turn')) return;
     from = [e.clientX, e.clientY]; if (kept) { put(e); return; }
     if (book.contains(e.target)) hold = setTimeout(() => { if (from) { flip.isUserTouch = false; look(e.clientX, e.clientY, e.pointerType); swiped = true; } }, 380);
   }, true);
@@ -189,6 +189,25 @@
   drop.oninput = () => { stop(); settle(); }; settle();
   const buildPage = PAGES.findIndex(p => p.cls.startsWith('build'));
   reveal = i => { const open = i === buildPage || (!single && i + 1 === buildPage); if (open && !shown) { shown = true; drop.value = 0; settle(); } else if (!open) { shown = false; stop(); } };
+
+  /* Goa: the roof goes first, then the first floor is lifted clear of the ground floor. All three drawings share one frame. */
+  { const lift = $('#lift'), house = $('.house', book), tiers = $$('.tiers li', book), ramp = (v, a, b) => soft(clamp((v - a) / (b - a)));
+  const raise = () => { const v = lift.value / 100, r = ramp(v, 0, .45), f = ramp(v, .45, 1);
+    $('.ff', house).style.transform = `translateY(${-7 - 63 * f}%)`; const rf = $('.rf', house); rf.style.transform = `translateY(${-13 - 42 * r}%)`; rf.style.opacity = 1 - ramp(v, .25, .5); rf.style.visibility = v >= .5 ? 'hidden' : '';
+    const now = v < .3 ? 0 : v < .72 ? 1 : 2; tiers.forEach((l, i) => l.classList.toggle('now', i === now || (now === 2 && i === 1))); };
+  lift.oninput = raise; raise(); }
+
+  /* the perfume box: tap to fold, drag to turn it round */
+  { const turn = $('.turn', book), bar = $('#fold'), chip = $('[data-fold]', book), say = $('.folds output', book), b3 = foldBox($('canvas', turn), calm), SAY = [[.03, 'Flat sheet'], [.33, 'Four walls'], [.6, 'The base locks'], [.77, 'The bottle goes in'], [.985, 'The wrap closes'], [2, 'Closed']];
+    let raf = 0, grip = null, far = 0; const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+    const show = () => { const v = bar.value / 1000; if (b3) b3.set(v); say.textContent = SAY.find(s => v < s[0])[1]; chip.textContent = raf ? 'Pause' : v > .985 ? 'Open it again' : 'Fold it'; };
+    const play = () => { if (raf) { halt(); show(); return; } const back = bar.value > 985, end = back ? 0 : 1000; if (calm) { bar.value = end; show(); return; } let was = performance.now(), v = +bar.value;
+      const step = now => { v += Math.min(50, now - was) / (back ? 4 : 8) * (back ? -1 : 1); was = now; const done = back ? v <= 0 : v >= 1000; bar.value = done ? end : v; if (done) halt(); else raf = requestAnimationFrame(step); show(); }; raf = requestAnimationFrame(step); show(); };
+    if (b3) { turn.classList.add('live'); new ResizeObserver(() => b3.draw()).observe(turn);
+      turn.addEventListener('pointerdown', e => { grip = e.clientX; far = 0; turn.setPointerCapture(e.pointerId); });
+      turn.addEventListener('pointermove', e => { if (grip === null) return; const d = e.clientX - grip; grip = e.clientX; far += Math.abs(d); b3.turn(d * .5); });
+      turn.addEventListener('pointerup', () => { if (grip !== null && far < 8) play(); grip = null; }); turn.addEventListener('pointercancel', () => grip = null); }
+    chip.onclick = play; bar.oninput = () => { halt(); show(); }; show(); flip.on('flip', () => { if (raf) { halt(); show(); } }); }
 
   /* ---- the sun in Goa: one sun for the land and for the house ----
      Light travels along the plane of the section. Every cut wall, slab and roof is swept away from the sun to give its shadow;
@@ -346,6 +365,7 @@
     else if ('swap' in d) { const on = t.closest('.swap').classList.toggle('swapped'); t.textContent = d.swap.split('|')[on ? 0 : 1]; t.setAttribute('aria-pressed', on); }
     else if ('strip' in d) $$('.strip', t.parentNode).forEach(s => { s.classList.toggle('on', s === t); s.setAttribute('aria-pressed', s === t); });
     else if ('pic' in d) { const g = t.closest('.gal'); $$('.big figure', g).forEach((f, i) => f.classList.toggle('on', i == d.pic)); $$('.pick button', g).forEach(b => b.classList.toggle('on', b === t)); }
+    else if ('pair' in d) { const g = t.closest('.pg'); $$('.pairs figure', g).forEach((f, i) => f.classList.toggle('on', i == d.pair)); $$('[data-pair]', g).forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); }
     else if ('room' in d) find(t.closest('.finder'), d.room);
   });
   /* Controls inside a page must not start a page turn. */

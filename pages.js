@@ -123,11 +123,14 @@ add('parch brim', head('Four sides', 'Tall timber louvres screen the front and r
   add('site inside', scene('house', 'Section B-B'), head('Light in the house', 'Move the sun and watch the light travel through the open court.'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house'));
   add('site inside', scene('house', 'Section B-B'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house')); }
 
-add('parch', head('Ground floor'), fig('go-gf', 'Ground floor plan, 1:50'),
-  '<p>Living, dining and the studio open onto the skylit court, with the kitchen and stair along the back.</p>');
-add('parch', head('First floor'), fig('go-ff', 'First floor plan, 1:50'),
-  '<p>Two bedrooms, a living room and an open terrace look over the void. The verandah runs around all four sides.</p>');
-
+add('parch lifts', head('Floor by floor', 'Move the slider to lift off the roof, then the first floor.'),
+  `<div class="house"><img src="${src('go-x-gf')}" alt="Ground floor, seen from above" draggable="false"><img class="ff" src="${src('go-x-ff')}" alt="First floor" draggable="false"><img class="rf" src="${src('go-x-rf')}" alt="Roof" draggable="false"></div>`,
+  `<ol class="tiers"><li>Roof</li><li>First floor</li><li>Ground floor</li></ol>`,
+  `<label class="range"><span>House</span><input type="range" id="lift" min="0" max="100" value="0" aria-label="Lift the roof and the first floor off the house"><span>Floors</span></label>`);
+add('parch', head('Plans'),
+  `<figure class="fig swap plans" style="--r:${ratio('go-gf')}"><div class="zoom">${img('go-gf', 'Ground floor plan', 'b')}${img('go-ff', 'First floor plan', 'a')}</div>
+  <figcaption><span class="is-b">Ground floor plan, 1:50</span><span class="is-a">First floor plan, 1:50</span><button class="chip" data-swap="Show ground floor|Show first floor" aria-pressed="false">Show first floor</button></figcaption></figure>`,
+  '<p>Living, dining and the studio open onto the skylit court. Upstairs, two bedrooms, a living room and an open terrace look over the void, and the verandah runs around all four sides.</p>');
 add('parch brim', head('Sections', 'Both sections pass through the open court.'), fig('go-sa', 'Section A-A, 1:50'), fig('go-sb', 'Section B-B, 1:50'));
 add('parch', head('Roof', 'Mangalore tiles on four slopes, falling away from one opening to the sky.'), fig('go-roof', 'Roof plan, 1:75'));
 
@@ -178,8 +181,15 @@ add('sand', head('Digital fabrication lab', 'A glazed room on a raised platform,
 add('bleed', photo('rn-fablab', '', 1), head('Inside the lab', 'Benches, machines and storage are set out in two rows, so a group can work around each table.'),
   fig('fab-bb', 'Longitudinal section B-B, 1:50'));
 
-add('dark', head('Ground floor'), gallery([['rn-display', 'Display and exhibition space'], ['rn-connection', 'Workshop and fabrication lab'], ['rn-workshop', 'Workshop, looking into the fabrication lab'], ['rn-bench', 'Fabrication lab bench, against the louvred front'], ['rn-shelf', 'Suspended material display']]));
-add('dark', head('First floor'), gallery([['rn-library', 'Interactive digital library'], ['rn-media', 'Media studio, with modular seating'], ['rn-cowork', 'Co-working space']]));
+const PAIRS = [['Garden side', 'Timber louvres and a lit workshop behind the glass', 'Deep window grids on the garden side'], ['Library', 'Reading tables and low shelves along the glazing', 'The library before'], ['Working rooms', 'Shared desks in the co-working space', 'A lecture hall with fixed rows']];
+add('compare', head('Before and after', 'Drag the line across the picture.'),
+  `<div class="pairs">${PAIRS.map(([t, a, b], i) => `<figure class="${i ? '' : 'on'}"><div class="cmp">${img('yc-b' + (i + 1), 'Existing: ' + b)}${img('yc-a' + (i + 1), 'Youth Centre: ' + a, 'new')}<i></i><b>Youth Centre</b><b>Existing</b><input type="range" min="0" max="100" value="50" data-var="--x" aria-label="Compare the Youth Centre with the existing building, ${t}"></div>
+  <figcaption><span>${a}</span><span>${b}</span></figcaption></figure>`).join('')}</div>`,
+  `<div class="names">${PAIRS.map(([t], i) => `<button data-pair="${i}" class="${i ? '' : 'on'}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`);
+const NEW = [['rn-display-l', 'Display and exhibition'], ['rn-connection-l', 'Workshop'], ['rn-bench-l', 'Fabrication lab bench'], ['rn-shelf-l', 'Material display'], ['rn-media-l', 'Media studio'], ['rn-library-l', 'Digital library']];
+add('rooms', head('New rooms', 'Choose a room to see it.'),
+  `<div class="gal"><div class="big">${NEW.map(([n, t], i) => `<figure class="${i ? '' : 'on'}"><div class="zoom">${img(n, t)}</div></figure>`).join('')}</div>
+  <div class="pick">${NEW.map(([n, t], i) => `<button data-pic="${i}" class="${i ? '' : 'on'}">${img(n)}<span>${t}</span></button>`).join('')}</div></div>`);
 
 /* ---------- 29–36  Restaurant ---------- */
 add('opener red', `<div class="panel">${fig('rs-under', '', 'The four ceiling systems from below')}</div>`,
@@ -213,12 +223,14 @@ add('bleed board', photo('rs-board', '', 1),
   data([['Walnut', 'Coffer ribs, posts and vault ribs'], ['Bronze mirror', 'Main dining coffers'], ['Fluted glass', 'Screens between the rooms'], ['Gypsum', 'Curved in two layers for the vaults'], ['Aluminium', 'Clip-in panels over the kitchen']]));
 
 /* ---------- 37–38  Fashion communication ---------- */
-add('opener terracotta', photo('fc-ret', '', 1),
-  head('RET', 'A perfume brand about the feeling of home. The scents stay close to the skin, and the packaging is made to be kept.'),
-  data([['Minor', 'Fashion communication'], ['My work', 'Brand strategy, identity and packaging'], ['Tagline', 'Not worn. Lived in.'], ['Product visual', 'Made with an AI image tool']]),
-  '<ul class="tones"><li style="background:#6b4c37">Burnt Walnut</li><li style="background:#a8503f">Terracotta Bloom</li><li style="background:#d5b799;color:#2a1a12">Almond Veil</li></ul>');
-add('parch packs', head('One sheet, folded', 'The box comes from a single A3 sheet of recyclable board. It holds together with folds and interlocking flaps, without glue.'),
-  gallery([['fc-wrap', 'Outer wrap, with the logo on two flaps'], ['fc-net', 'The flat sheet, 417 × 344 mm'], ['fc-sleeve', 'The sleeve lifts away'], ['fc-open', 'The flaps open around the inner box'], ['fc-box', 'Closed']]));
+add('opener scent', photo('fc-ret', '', 1),
+  head('RET', 'A fashion communication project. I created RET, a perfume brand about the feeling of home: scents that stay close to the skin, in packaging made to be kept.'),
+  data([['Project', 'Fashion communication minor'], ['My work', 'Brand strategy, identity and packaging'], ['Tagline', 'Not worn. Lived in.']]),
+  row(...[['nebula', 'Nebula'], ['gravity', 'Gravity'], ['solaris', 'Solaris']].map(([n, t]) => photo('fc-' + n, t))));
+add('folds', head('Fold the box', 'The inner box folds from a single sheet and locks without glue. A red wrap then closes around it.'),
+  `<div class="turn"><img src="${src('fc-box')}" alt="The closed box" draggable="false"><canvas></canvas></div>`,
+  `<div class="board"><output>Flat sheet</output><button class="chip" data-fold>Fold it</button></div>`,
+  `<label class="range"><span>Sheet</span><input type="range" id="fold" min="0" max="1000" value="0" aria-label="Fold the box"><span>Box</span></label>`);
 
 /* ---------- 39–41  Résumé and back cover ----------
    The phone number is kept out of this file because the repository is public; phone.js supplies it. */
