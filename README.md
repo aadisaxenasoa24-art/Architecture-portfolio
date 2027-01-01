@@ -1,4 +1,4 @@
-# Khushi Vijay, portfolio 2026
+# Khushi Vijay, portfolio 2027
 
 Khushi Vijay's interior design portfolio, built as an interactive magazine. Click the right or left side to turn the page, swipe on a phone, or jump from the contents page. Press and hold a drawing to look through a magnifying glass.
 

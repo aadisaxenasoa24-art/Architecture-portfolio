@@ -86,7 +86,7 @@ const SECTIONS = [
   { id: 'internship', name: 'Internship', page: 13, stage: '#bfc6cb', tab: 1 },
   { id: 'youth-centre', name: 'Youth Centre', page: 19, stage: '#a9bbc7', tab: 1 },
   { id: 'restaurant', name: 'Restaurant', page: 29, stage: '#cdb6b2', tab: 1 },
-  { id: 'resume', name: 'Résumé', page: 37, stage: '#c9d4dc', tab: 1 },
+  { id: 'resume', name: 'Résumé', page: 35, stage: '#c9d4dc', tab: 1 },
 ];
 
 const PAGES = [];
@@ -94,22 +94,20 @@ const add = (cls, ...html) => PAGES.push({ cls, html: html.join('').replace(/(\d
 
 /* ---------- 0–2  Cover, profile, contents ---------- */
 add('cover', `<div class="plate">${img('cover-exploded', 'Exploded axonometric of the Youth Centre')}<div class="torch" aria-hidden="true">${img('cover-exploded')}</div></div>
-  <div class="name"><h1>Khushi Vijay</h1><p><span>Interior Design Portfolio<br>Residential, adaptive reuse, ceilings</span><span>2026</span></p></div>`);
+  <div class="name"><h1>Khushi Vijay</h1><p><span>Interior Design Portfolio<br>Residential, adaptive reuse, ceilings</span><span>2027</span></p></div>`);
 
 add('profile',
   window.PORTRAIT ? photo(PORTRAIT, '', 1).replace('alt=""', 'alt="Portrait of Khushi Vijay"') : '<div class="plaque"><p>Khushi<br>Vijay</p></div>',   // the portrait: set PORTRAIT in phone.js to the name of a picture in assets/img
-  head('Profile', 'I am a space design student at Anant National University. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'),
-  `<ol class="when">${[[3, 'May', 'Goa Artist Residency'], [13, 'Summer', 'Internship'], [29, 'October', 'Restaurant'], [19, 'November', 'Youth Centre']].map(([p, m, t]) => `<li><button data-go="${p}"><b>${m} 2026</b><span>${t}</span></button></li>`).join('')}</ol>`,
-  data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, SketchUp, Rhino, Illustrator, Photoshop, Canva']]));
+  head('Profile', 'I am a space design student, now in my sixth semester. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'));
 
-{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Résumé', 'Education, experience, software', '']];
+{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad'], [29, 'Restaurant', 'Ceilings, services and assembly'], [35, 'Résumé', 'Education, experience, software']];
 add('contents navy', head('Contents'),
-  `<ol>${list.map(([p, t, d, w]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span><span class="w">${w}</span></button></li>`).join('')}</ol>`); }
+  `<ol>${list.map(([p, t, d]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span></button></li>`).join('')}</ol>`); }
 
 /* ---------- 3–12  Goa ---------- */
 add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two floors', 53, 47], ['Coconut, areca and mango grove', 21, 37], ['Kitchen garden and bananas', 38, 40], ['Paddy strips', 62, 20], ['Laterite wall and track', 66, 66]]),
   head('Goa Artist Residency', 'A house for artists on a planted plot in Goa. The rooms wrap a court that is open to the sky, so daylight reaches the middle of both floors, and a deep verandah shades the outside.'),
-  data([['Type', 'Residential, Space Design Studio, Semester 4'], ['Ground floor', 'Living, dining, studio and one bedroom'], ['First floor', 'Two bedrooms, living, kitchen and open terrace']]));
+  data([['Type', 'Residential, Space Design Studio, Semester 4']]));
 
 add('parch brim', head('Four sides', 'Tall timber louvres screen the front and rear. The two sides open onto a railed verandah.'),
   swap('go-front', 'Front elevation, 1:50', 'go-rear', 'Rear elevation, 1:50', 'See the front', 'See the rear'), swap('go-left', 'Left side elevation, 1:50', 'go-right', 'Right side elevation, 1:50', 'See the left side', 'See the right side'));
@@ -129,14 +127,14 @@ add('parch lifts', head('Floor by floor', 'Move the slider to lift off the roof,
 add('parch', head('Plans'),
   `<figure class="fig swap plans" style="--r:${ratio('go-gf')}"><div class="zoom">${img('go-gf', 'Ground floor plan', 'b')}${img('go-ff', 'First floor plan', 'a')}</div>
   <figcaption><span class="is-b">Ground floor plan, 1:50</span><span class="is-a">First floor plan, 1:50</span><button class="chip" data-swap="Show ground floor|Show first floor" aria-pressed="false">Show first floor</button></figcaption></figure>`,
-  '<p>Living, dining and the studio open onto the skylit court. Upstairs, two bedrooms, a living room and an open terrace look over the void, and the verandah runs around all four sides.</p>');
+  '<p>Living, dining and the studio open onto the skylit court. Upstairs, two bedrooms, a living room and an open terrace look over the void.</p>');
 add('parch brim', head('Sections', 'Both sections pass through the open court.'), fig('go-sa', 'Section A-A, 1:50'), fig('go-sb', 'Section B-B, 1:50'));
 add('parch', head('Roof', 'Mangalore tiles on four slopes, falling away from one opening to the sky.'), fig('go-roof', 'Roof plan, 1:75'));
 
 /* ---------- 13–18  Internship ---------- */
 add('opener navy lined', photo('in-plan', ''),
-  head('Internship', 'I interned at Sukriti Kanoria Design Studio in Kolkata, working on apartment renovations and a commercial jewellery store. The main project was the renovation of this private apartment: its plans, lighting and exploded isometric.'),
-  data([['Studio', 'Sukriti Kanoria Design Studio, Kolkata'], ['Worked on', 'Apartment renovations and a commercial jewellery store'], ['Main project', 'Private residence, 32.8 m long, two wings around a stair and lift']]));
+  head('Internship', 'I interned at Sukriti Kanoria Design Studio in Kolkata, working on apartment renovations and a commercial jewellery store. The main project was this private home.'),
+  data([['Size', '32.8 m long'], ['Layout', 'Two wings around a stair and lift']]));
 
 add('build', head('Exploded isometric', 'The floor stays still and each layer settles onto it.'),
   `<div class="film"><video muted playsinline preload="none" poster="${src('in-build0')}" data-film="assets/img/in-build.mp4" aria-label="Exploded isometric of the apartment coming together"></video></div>
@@ -190,16 +188,17 @@ add('rooms', head('New rooms', 'Choose a room to see it.'),
   `<div class="gal"><div class="big">${NEW.map(([n, t], i) => `<figure class="${i ? '' : 'on'}"><div class="zoom">${img(n, t)}</div></figure>`).join('')}</div>
   <div class="pick">${NEW.map(([n, t], i) => `<button data-pic="${i}" class="${i ? '' : 'on'}">${img(n)}<span>${t}</span></button>`).join('')}</div></div>`);
 
-/* ---------- 29–36  Restaurant ---------- */
+/* ---------- 29–34  Restaurant ---------- */
 add('opener red', `<div class="panel">${fig('rs-under', '', 'The four ceiling systems from below')}</div>`,
-  head('Restaurant', 'Each part of the restaurant is defined by its ceiling. A mirrored coffer marks the main dining room, a run of vaults covers the quieter rooms, and a clip-in panel system serves the kitchen.'),
+  head('Restaurant', 'Each part of the restaurant is defined by the ceiling above it.'),
   data([['C1 Mirror coffer', 'Main dining, underside at +3150 mm'], ['C2, C3 Barrel vault', 'Library, conversation pit and private dining'], ['C4 Clip-in panel', 'Kitchen, finished at +2700 mm']]));
 
-add('', head('Furniture plan'), fig('rs-plan', 'Furniture and equipment plan, 1:50'), fig('rs-section', 'Dining longitudinal section, 1:50'),
-  key([['P01', 'Walnut ribs and posts, 34 × 125 mm'], ['P03', 'Fluted toughened glass, 10 mm'], ['V06', 'Flexible gypsum board, 2 × 12 mm'], ['V07', 'Walnut-veneered MDF ribs, 120 × 290 mm']]));
+add('compare over', head('Floor and ceiling', 'Drag the line across the plan to see what is above each room.'),
+  `<div class="cmp" style="--r:${ratio('rs-floor')}">${img('rs-floor', 'Furniture plan')}${img('rs-above', 'Reflected ceiling plan', 'new')}<i></i><b>Ceiling</b><b>Floor</b><input type="range" min="0" max="100" value="50" data-var="--x" aria-label="Compare the floor with the ceiling above it"></div>`,
+  fig('rs-kitchen', 'Section through the kitchen, left, and the library, right'));
 
-add('sky', head('Reflected ceiling plan'), fig('rs-rcp', 'Reflected ceiling plan, 1:50'), fig('rs-service', 'Service longitudinal section, 1:50'),
-  key([['V02', 'M8 GI threaded-rod hangers'], ['V04', 'Mineral wool, 50 mm'], ['V05', 'CNC-cut MDF formers, 18 mm at 400 mm'], ['K03', 'Clip-in carriers at 600 mm']]));
+add('', head('Dining rooms', 'A walnut and glass screen divides the two rooms, and each side keeps its own ceiling.'), fig('rs-main', 'Section through the main dining room'),
+  `<div class="duo">${fig('rs-private', 'Section through the private dining room, facing the screen')}${data([['Posts', 'Walnut, 34 × 125 mm'], ['Sill rail', 'Walnut, 125 × 60 mm'], ['Glass', 'Fluted, toughened, 10 mm'], ['Channels', 'Galvanised, at base and head']])}</div>`);
 
 add('sand', head('Ceiling details'),
   `<div class="dets">${[['1', 'C1 Mirror coffer', ['M8 GI threaded-rod hanger', 'GI primary and furring channel', '18 mm WBP ply backing', '6 mm bronze safety mirror', '150 × 200 mm walnut-veneered rib']], ['2', 'C2, C3 Barrel vault', ['M8 GI threaded-rod hanger', '50 mm mineral wool', '18 mm MDF former at 400 mm', '2 × 12 mm flexible gypsum', '120 × 290 mm walnut-veneered rib']], ['3', 'C4 Kitchen clip-in', ['M8 threaded rod at 1200 mm', 'GI primary channel at 1200 mm', 'Clip-in carrier at 600 mm', '0.7 mm aluminium panel', 'RAL 9010 finish']]]
@@ -210,25 +209,16 @@ add('pull', head('Ceiling assembly', 'Move the slider to bring the layers togeth
   <ul>${LAYERS.map(([, t], i) => `<li style="top:${[8, 21, 34.6, 47.5, 59][i]}%">${t}</li>`).join('')}</ul></div>
   <label class="range"><span>Assembled</span><input type="range" class="pull" min="0" max="100" value="100" aria-label="Pull the ceiling layers apart"><span>Exploded</span></label>`);
 
-add('', head('Lighting', 'Each room has its own fitting, placed on the ceiling grid.'), fig('rs-light', 'Light placement plan, 1:50'), fig('rs-elec-sec', 'Dining electrical section, 1:50'),
-  key([['L01', 'Main dining: opal downlights and pendants'], ['L02', 'Library: round downlights'], ['L03', 'Private dining: round downlights'], ['L04', 'Kitchen: rectangular downlights']]));
+add('', head('Lighting', 'Each room has its own fitting, placed on the ceiling grid.'), fig('rs-light', 'Light placement plan, 1:50'),
+  data([['Main dining', 'Opal downlights and pendants'], ['Library, private dining', 'Round downlights'], ['Kitchen', 'Rectangular downlights']]));
 
-add('sand', head('Installed ceiling', 'Suspension, conduit and fittings share one void between the slab and the finished ceilings.'),
-  fig('rs-installed', 'Installed ceilings and electrical services, 1:50'),
-  key([['+3600', 'slab level, mm'], ['+3150', 'mirror coffer, mm'], ['+2950', 'window head, mm'], ['+2700', 'kitchen ceiling, mm']], 'four'));
-
-add('bleed board', photo('rs-board', '', 1),
-  head('Materials', 'Walnut and bronze are kept to the dining rooms. The kitchen uses wipeable aluminium and stainless steel.'),
-  data([['Walnut', 'Coffer ribs, posts and vault ribs'], ['Bronze mirror', 'Main dining coffers'], ['Fluted glass', 'Screens between the rooms'], ['Gypsum', 'Curved in two layers for the vaults'], ['Aluminium', 'Clip-in panels over the kitchen']]));
-
-/* ---------- 37–39  Résumé and back cover ----------
+/* ---------- 35–37  Résumé and back cover ----------
    The phone number is kept out of this file because the repository is public; phone.js supplies it. */
-add('cv', head('Khushi Vijay', 'Space design student. Speaks Hindi and English.'),
-  '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design, currently Semester 6. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
-  '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Apartment renovations and a commercial jewellery store, including the layout, lighting and electrical drawings and isometrics for a private residence.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]));
-add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.']]),
-  '<h3>College events, 2025–2026</h3>', data([['Led', 'Vasant Panchami, IKSP, Run and Roast, student check-ins, hostel events'], ['Volunteered', 'TEDx, Bloom Love Aaj Kal, Janmashtami']]),
+add('cv', head('Khushi Vijay', 'Speaks Hindi and English.'),
+  '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
   '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'SketchUp', 'Rhino', 'Illustrator', 'Photoshop', 'Canva', 'Excel', 'Word', 'Sheets'].map(t => `<li>${t}</li>`).join('')}</ul>`,
   '<h3>Contact</h3>', data([['Email', '<a href="mailto:khushi.v2110@gmail.com">khushi.v2110@gmail.com</a>'], ...(window.PHONE ? [['Phone', `<a href="tel:+91${PHONE}">${PHONE.slice(0, 5)} ${PHONE.slice(5)}</a>`]] : [])]));
+add('cv sky', '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Layout, lighting and electrical drawings, and isometrics.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]),
+  '<h3>College events</h3>', data([['Led', 'Vasant Panchami, IKSP, Run and Roast, student check-ins, hostel events'], ['Volunteered', 'TEDx, Bloom Love Aaj Kal, Janmashtami']]));
 
-add('back', '<p><b>Khushi Vijay</b><br>Interior Design Portfolio<br>2026</p>');
+add('back', '<p><b>Khushi Vijay</b><br>Interior Design Portfolio<br>2027</p>');

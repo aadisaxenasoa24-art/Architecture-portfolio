@@ -219,3 +219,7 @@ nav button{white-space:nowrap}nav .n{display:none}#look,#spread{display:inline-f
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(max-width:350px){nav{font-size:13px;gap:0}nav output{min-width:56px}}
 .walk .plan{clip-path:inset(2px 1px);background:#f4f0e8}.map{overflow:visible}
+
+/* restaurant: the floor with the ceiling drawn over it, and the two dining sections */
+.over .cmp{height:auto;aspect-ratio:var(--r);margin:0 -7cqw 7cqw;overflow:visible;flex:none}.in .over .cmp img,.over .cmp img{position:absolute;inset:0;width:100%;height:100%}.over .cmp b,.in .over .cmp b{bottom:-5.4cqw;background:none;color:var(--red)}
+.duo{display:grid;grid-template-columns:1.25fr 1fr;gap:4cqw;align-items:end}.duo .data>div{grid-template-columns:1fr;gap:0}
