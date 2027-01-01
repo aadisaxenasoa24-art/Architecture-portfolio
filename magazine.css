@@ -220,6 +220,8 @@ nav button{white-space:nowrap}nav .n{display:none}#look,#spread{display:inline-f
 @media(max-width:350px){nav{font-size:13px;gap:0}nav output{min-width:56px}}
 .walk .plan{clip-path:inset(2px 1px);background:#f4f0e8}.map{overflow:visible}
 
-/* restaurant: the floor with the ceiling drawn over it, and the two dining sections */
-.over .cmp{height:auto;aspect-ratio:var(--r);margin:0 -7cqw 7cqw;overflow:visible;flex:none}.in .over .cmp img,.over .cmp img{position:absolute;inset:0;width:100%;height:100%}.over .cmp b,.in .over .cmp b{bottom:-5.4cqw;background:none;color:var(--red)}
-.duo{display:grid;grid-template-columns:1.25fr 1fr;gap:4cqw;align-items:end}.duo .data>div{grid-template-columns:1fr;gap:0}
+/* restaurant: the three ceiling build-ups side by side */
+.mid .spots{margin:auto 0}
+.trio{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;gap:0 4cqw;margin-top:4cqw}.trio>div{display:flex;flex-direction:column;min-height:0}.trio .fig{flex:0 0 46cqw;justify-content:flex-end}.in .trio .zoom{flex:1;aspect-ratio:auto}.in .trio img{object-position:0 100%}
+.trio h3{margin:3.4cqw 0 1.6cqw;font-size:2.7cqw}.trio li{padding:1.5cqw 0;font-size:2.3cqw;line-height:1.35;border-top:1px solid var(--rule)}.trio li:last-child{border-bottom:1px solid var(--rule)}
+@container (max-width:460px){.trio{column-gap:3cqw}.trio li{font-size:2.6cqw;padding:1.1cqw 0}}
