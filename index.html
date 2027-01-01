@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Khushi Vijay Portfolio</title>
+<meta name="claude:search" content="An interior design portfolio made as an interactive magazine. Readers turn pages with a click or swipe, hold a magnifying glass over any drawing, walk a person through an apartment plan while the lights come on, move the sun through a house section and pull an exploded ceiling apart. Deep blue, dark red and cream, with plans, sections, details and renders. Also called a flipbook portfolio, lookbook or digital magazine.">
+<meta name="description" content="Khushi Vijay's interior design portfolio, as a magazine you can turn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="magazine.css">
+</head>
+<body>
+<main id="stage"><div id="shift"><div id="book"></div></div></main>
+<nav aria-label="Magazine">
+  <span id="tabs"></span>
+  <button id="look" aria-pressed="false" aria-label="Magnifying glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span class="w">Magnifier</span></button>
+  <button id="spread"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 4h10v16H7z"/><path class="p2" d="M2.5 5H12v14H2.5zM12 5h9.5v14H12z"/></svg><span class="w"></span></button>
+  <button id="all" aria-label="All pages"><span class="w">All p</span><span class="n">P</span>ages</button>
+  <output id="count" aria-live="polite"></output>
+</nav>
+<p id="tip" role="status">Press and hold any drawing to look through a magnifying glass.</p>
+<div id="glass" hidden aria-hidden="true"><div class="lens"><div></div></div><i></i></div>
+<dialog id="sheet" aria-label="All pages"><button class="x" aria-label="Close">Close</button><div id="thumbs"></div></dialog>
+<dialog id="view" aria-label="Page close up"><div class="pan"><div class="cargo"></div></div><p></p><button class="x">Close</button></dialog>
+<script src="vendor/page-flip.browser.js"></script>
+<script src="phone.js"></script>
+<script src="internship.js"></script>
+<script src="sizes.js"></script>
+<script src="pages.js"></script>
+<script src="magazine.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+/* Khushi Vijay, portfolio. Every page of the magazine lives in this file, in reading order.
+   To add a project: add it to SECTIONS and add its pages, two at a time so spreads stay paired.
+   To replace a drawing: save the new picture over assets/img/<name>.webp and run python3 sizes.py.
+   Helpers: fig(name, caption)           a drawing at its true shape, full column width
+            photo(name, caption, share)  a render or photograph, cropped to take up the space that is left
+            row(...figs)                 drawings side by side
+            strips([...])                upright strips; the chosen one opens
+            gallery([...])               one large photograph with thumbnails to choose from
+            head(title, text)            page title with an optional short text
+            data([[label, value]])       a ruled table
+            key([[code, text]])          a drawing legend */
+
+/* pages show a light copy from assets/img/s when there is one; the magnifying glass and close-up fetch the full drawing */
+const src = n => `assets/img/${SMALL.has(n) ? 's/' : ''}${n}.webp`;
+const img = (n, alt = '', c = '') => `<img class="${c}" src="${src(n)}" alt="${alt}" loading="lazy" draggable="false">`;
+const ratio = n => RATIO[n] || 1.5;
+const shut = (n, t, alt = t) => `<div class="zoom" style="--r:${ratio(n)}">${img(n, alt)}</div>${t ? `<figcaption>${t}</figcaption>` : ''}`;
+const fig = (n, t, alt) => `<figure class="fig" style="--r:${ratio(n)}">${shut(n, t, alt)}</figure>`;
+const photo = (n, t, share = 1) => `<figure class="photo" style="flex:${share} 1 0">${shut(n, t)}</figure>`;
+const row = (...f) => `<div class="row">${f.join('')}</div>`;
+const strips = (list, on = 0) => `<div class="strips">${list.map(([inside, t, d = ''], i) => `<button class="strip ${i === on ? 'on' : ''}" data-strip aria-pressed="${i === on}">${inside}<span><b>${t}</b>${d}</span></button>`).join('')}</div>`;
+const gallery = list => `<div class="gal"><div class="big">${list.map(([n, t], i) => `<figure class="${i ? '' : 'on'}"><div class="zoom">${img(n, t)}</div><figcaption>${t}</figcaption></figure>`).join('')}</div>
+  <div class="pick">${list.map(([n, t], i) => `<button data-pic="${i}" class="${i ? '' : 'on'}" aria-label="Show ${t}">${img(n)}</button>`).join('')}</div></div>`;
+const head = (t, d = '') => `<header><h2>${t}</h2>${d ? `<p>${d}</p>` : ''}</header>`;
+const data = r => `<dl class="data">${r.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const key = (r, c = '') => `<dl class="key ${c}">${r.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+
+/* Internship rooms and lights come from internship.js. It is a private home, so that file and the in-*.webp drawings are kept out of the public repository. */
+var ROOMS = window.ROOMS || [];
+const plan = (h, name) => { const n = `in-${name}-${h}`; return `${img(n, name === 'plan' ? 'Layout plan' : 'Electrical plan')}`; };
+const finder = h => { const list = ROOMS.filter(r => r[0] === h);
+  return `<figure class="finder ${h}"><div class="plan">${plan(h, 'plan')}<svg viewBox="0 0 1767 1476" aria-hidden="true">${list.map((r, i) => `<polygon data-room="${i}" points="${r[3]}"/>`).join('')}</svg></div>
+  <figcaption><output>Choose a room to find it on the plan.</output></figcaption><div class="names">${list.map((r, i) => r[2] ? `<button data-room="${i}" data-say="${r[1]}, ${r[2]} mm" aria-pressed="false">${r[1]}</button>` : '').join('')}</div></figure>`; };
+/* the apartment after dark. .map is the light falling on the plan; .act holds the doors, the fittings and the person */
+const HALF = 1767, rooms = ROOMS.map((r, i) => { const o = r[0] === 'e' ? HALF : 0, p = r[3].split(' ').map(q => { const [x, y] = q.split(',').map(Number); return [x + o, y]; }); return { i, name: r[1], half: r[0], pts: p, to: Math.max(...p.map(q => q[0])), lamps: r[4].map(([k, x, y]) => [k, x + o, y]) }; });
+const POOL = { d: 138, p: 128, s: 80, c: 380 };
+const walk = h => { const o = h === 'e' ? HALF : 0, box = `${o} 0 ${HALF} 1476`, list = rooms.filter(r => r.half === h || (h === 'e' && r.to > HALF)), pts = r => r.pts.map(p => p.join()).join(' '), W = window.WALK || { doors: {} };
+  const spill = (key, [x, y, l, shut]) => { const a = shut * Math.PI / 180, X = x + l * Math.cos(a), Y = y + l * Math.sin(a), nx = -Math.sin(a), ny = Math.cos(a), tx = Math.cos(a) * 60, ty = Math.sin(a) * 60; return [1, -1].map(k => `<polygon data-side="${k}" fill="url(#glow-s${h}-${key})" points="${x},${y} ${X},${Y} ${X + nx * k * 210 + tx},${Y + ny * k * 210 + ty} ${x + nx * k * 210 - tx},${y + ny * k * 210 - ty}"/>`).join(''); };
+  return `<figure class="finder walk ${h}"><div class="plan">${img('in-walk-' + h, 'Layout plan after dark')}
+  <svg class="map" viewBox="${box}" aria-hidden="true"><defs><radialGradient id="glow-d${h}"><stop offset="0" stop-color="#fffaf0"/><stop offset=".3" stop-color="#ffefd2" stop-opacity=".86"/><stop offset=".65" stop-color="#ffe0b0" stop-opacity=".3"/><stop offset="1" stop-color="#ffdaa0" stop-opacity="0"/></radialGradient><radialGradient id="glow-p${h}"><stop offset="0" stop-color="#ffe9c0"/><stop offset=".4" stop-color="#ffd79a" stop-opacity=".7"/><stop offset="1" stop-color="#ffc87a" stop-opacity="0"/></radialGradient><radialGradient id="glow-t${h}"><stop offset="0" stop-color="#d8dce6" stop-opacity=".95"/><stop offset=".45" stop-color="#b9c1d2" stop-opacity=".5"/><stop offset="1" stop-color="#8d99b3" stop-opacity="0"/></radialGradient>
+  ${Object.entries(W.doors).map(([k, [x, y, l, a]]) => `<radialGradient id="glow-s${h}-${k}" gradientUnits="userSpaceOnUse" cx="${x + l / 2 * Math.cos(a * Math.PI / 180)}" cy="${y + l / 2 * Math.sin(a * Math.PI / 180)}" r="205"><stop offset="0" stop-color="#ffe3b4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd99c" stop-opacity=".5"/><stop offset="1" stop-color="#ffd38f" stop-opacity="0"/></radialGradient>`).join('')}${list.map(r => `<clipPath id="clip-${h}${r.i}"><polygon points="${pts(r)}"/></clipPath>`).join('')}</defs>
+  <rect x="${o - 40}" y="-40" width="${HALF + 80}" height="1556" fill="#4a5672"/><circle class="torchlight" r="150" fill="url(#glow-t${h})"/>
+  ${Object.entries(W.doors).map(([k, d]) => `<g class="spill" data-door="${k}">${spill(k, d)}</g>`).join('')}
+  ${list.map(r => `<g class="rm" data-rm="${r.i}" clip-path="url(#clip-${h}${r.i})"><polygon class="amb" points="${pts(r)}"/>${r.lamps.map(([k, x, y], n) => `<circle class="pool ${k}" style="--n:${n}" cx="${x}" cy="${y}" r="${POOL[k]}" fill="url(#glow-${k === 'd' || k === 's' ? 'd' : 'p'}${h})"/>`).join('')}</g>`).join('')}</svg>
+  <svg class="act" viewBox="${box}" aria-hidden="true">${list.map(r => `<polygon class="pickroom" data-walk="${r.name}" points="${pts(r)}"/>`).join('')}
+  ${Object.entries(W.doors).map(([k, [x, y, l, shut, , glass]]) => `<g class="leaf ${glass ? 'glass' : ''}" data-door="${k}" transform="translate(${x} ${y}) rotate(${shut})"><rect y="-5.5" width="${l}" height="11"/><circle cx="${l - 15}" cy="0" r="4.5"/></g>`).join('')}
+  ${list.map(r => `<g class="bulbs" data-rm="${r.i}">${r.lamps.map(([k, x, y], n) => `<circle class="bulb" style="--n:${n}" cx="${x}" cy="${y}" r="${k === 'c' ? 20 : k === 'p' ? 11 : 6.5}"/>`).join('')}</g>`).join('')}
+  <g class="person"><ellipse class="shade" cx="-7" cy="9" rx="30" ry="36"/><ellipse class="foot-l" cy="-13" rx="17" ry="8"/><ellipse class="foot-r" cy="13" rx="17" ry="8"/><ellipse class="arm-l" cy="-28" rx="14" ry="7.5"/><ellipse class="arm-r" cy="28" rx="14" ry="7.5"/><rect class="body" x="-15" y="-27" width="30" height="54" rx="15"/><circle class="face" cx="4" r="14.5"/><circle class="hair" cx="-2" r="15.5"/></g></svg></div>
+  <div class="names">${list.filter(r => r.half === h).map(r => `<button data-walk="${r.name}" aria-pressed="false">${r.name}</button>`).join('')}</div></figure>`; };
+/* numbered points on a drawing, with their names below */
+const spots = (n, t, list) => `<figure class="fig spots" style="--r:${ratio(n)}"><div class="zoom">${img(n, t)}${list.map(([, x, y], i) => `<button class="spot" data-spot="${i}" style="left:${x}%;top:${y}%" aria-label="${list[i][0]}">${i + 1}</button>`).join('')}</div>
+  <ol>${list.map(([l], i) => `<li><button data-spot="${i}"><b>${i + 1}</b>${l}</button></li>`).join('')}</ol></figure>`;
+/* two drawings in one place, with a button to change between them */
+const swap = (n1, t1, n2, t2, ask1, ask2) => `<figure class="fig swap" style="--r:${ratio(n1)}"><div class="zoom">${img(n1, t1, 'b')}${img(n2, t2, 'a')}</div>
+  <figcaption><span class="is-b">${t1}</span><span class="is-a">${t2}</span><button class="chip" data-swap="${ask1}|${ask2}" aria-pressed="false">${ask2}</button></figcaption></figure>`;
+
+/* the Goa sections, for the sun. Units: the section drawing is 2000 wide. cut = what stops light, half = louvres and posts that let some through */
+const roof = (l, a, b, r) => [[l, 298, a, 62, a, 72, l + 24, 298], [b, 62, r, 298, r - 24, 298, b, 72]], box = (x, y, X, Y) => [x, y, X, y, X, Y, x, Y];
+const HOUSE = {
+  b: { rooms: [box(546, 300, 1184, 487), box(1200, 300, 1454, 487), box(1454, 357, 1470, 487), box(546, 497, 1454, 684), box(1454, 554, 1470, 684), box(546, 487, 742, 497), box(908, 487, 1093, 497), box(892, 684, 1108, 692), box(908, 692, 1093, 702),
+      /* the cut stair is left out, so it stays red */ box(546, 585, 602, 597), ...[597, 607, 617.5, 628.5, 640, 651, 662, 673].map((y, i) => box(602 + i * 17.6, y, 619.6 + i * 17.6, Math.min(684, y + 22)))],
+    cut: [...roof(373, 893, 1108, 1628), box(405, 487, 530, 497), box(742, 487, 908, 497), box(1093, 487, 1595, 497), box(530, 300, 546, 710), box(1184, 300, 1200, 490), box(1454, 300, 1470, 356), box(1454, 497, 1470, 553), box(405, 300, 430, 311), box(1570, 300, 1595, 311), box(546, 585, 602, 597), [602, 597, 620, 597, 742, 684, 700, 684]],
+    half: [box(397, 312, 438, 474), box(1562, 312, 1603, 474), box(1048, 634, 1134, 676), box(1254, 634, 1382, 676), box(1228, 438, 1352, 480), [971, 608, 988, 608, 988, 650, 971, 650]],
+    lamps: [[682, 300, 546, 816], [1000, 300, 818, 1184], [1328, 300, 1200, 1470], [660, 497, 546, 816], [1000, 497, 818, 1184], [1328, 497, 1200, 1470]] },
+  a: { rooms: [box(579, 300, 1184, 487), box(1200, 300, 1406, 487), box(594, 497, 1406, 684), box(908, 487, 1093, 497)],
+    cut: [...roof(435, 890, 1110, 1565), box(479, 487, 908, 497), box(1093, 487, 1522, 497), box(1184, 300, 1200, 487), box(578, 497, 594, 553), box(578, 627, 594, 684), box(1406, 497, 1422, 710)],
+    half: [box(453, 300, 479, 710), box(1522, 300, 1547, 710), box(489, 312, 579, 474), box(1422, 312, 1511, 474)],
+    lamps: [[700, 300, 579, 925], [1100, 300, 925, 1184], [1300, 300, 1200, 1406], [700, 497, 594, 925], [1000, 497, 818, 1203], [1300, 497, 1203, 1406]] } };
+const poly = p => 'M' + p.map((v, i) => (i && i % 2 === 0 ? 'L' : i ? ' ' : '') + v).join('') + 'Z';
+
+/* internship: the layers of the floor, and the second of the film at which each one has landed */
+const FLOOR = [['Base', 'Floor, terraces and planting', 0], ['Walls', 'Walls, columns and stair', 3.5], ['Windows and glazing', 'Windows, doors and glass', 6.5], ['Cabinets', 'Wardrobes, kitchen and counters', 9.5], ['Furniture', 'Beds, seating and tables', 14.4]];
+
+// name, label, how far (in % of the drawing) the layer drops when the ceiling is assembled
+const LAYERS = [
+  ['structure', 'Structure', 67.2], ['electrical', 'Electrical services', 54.6], ['suspension', 'Ceiling suspension', 40.7],
+  ['ceiling', 'Complete ceiling', 28.6], ['lighting', 'Lighting and extract', 16.6],
+];
+
+/* page = index of the section's first page; stage = the table colour behind the magazine; tab = shown in the bar */
+const SECTIONS = [
+  { id: 'cover', name: '', page: 0, stage: '#c9d4dc' },
+  { id: 'profile', name: 'Profile', page: 1, stage: '#c9d4dc' },
+  { id: 'contents', name: 'Contents', page: 2, stage: '#c9d4dc', tab: 1 },
+  { id: 'goa', name: 'Goa Residency', page: 3, stage: '#d3c9b6', tab: 1 },
+  { id: 'internship', name: 'Internship', page: 13, stage: '#bfc6cb', tab: 1 },
+  { id: 'youth-centre', name: 'Youth Centre', page: 19, stage: '#a9bbc7', tab: 1 },
+  { id: 'restaurant', name: 'Restaurant', page: 29, stage: '#cdb6b2', tab: 1 },
+  { id: 'resume', name: 'Résumé', page: 35, stage: '#c9d4dc', tab: 1 },
+];
+
+const PAGES = [];
+const add = (cls, ...html) => PAGES.push({ cls, html: html.join('').replace(/(\d) mm/g, '$1\u00a0mm') });
+
+/* ---------- 0–2  Cover, profile, contents ---------- */
+add('cover', `<div class="plate">${img('cover-exploded', 'Exploded axonometric of the Youth Centre')}<div class="torch" aria-hidden="true">${img('cover-exploded')}</div></div>
+  <div class="name"><h1>Khushi Vijay</h1><p><span>Interior Design Portfolio<br>Residential, adaptive reuse, ceilings</span><span>2027</span></p></div>`);
+
+add('profile',
+  window.PORTRAIT ? photo(PORTRAIT, '', 1).replace('alt=""', 'alt="Portrait of Khushi Vijay"') : '<div class="plaque"><p>Khushi<br>Vijay</p></div>',   // the portrait: set PORTRAIT in phone.js to the name of a picture in assets/img
+  head('Profile', 'I am a space design student, now in my sixth semester. I work from the drawing outwards: how a space is planned, what holds it up, how each layer is fixed, and what it is like to use.'));
+
+{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad'], [29, 'Restaurant', 'Ceilings, services and assembly'], [35, 'Résumé', 'Education, experience, software']];
+add('contents navy', head('Contents'),
+  `<ol>${list.map(([p, t, d]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span></button></li>`).join('')}</ol>`); }
+
+/* ---------- 3–12  Goa ---------- */
+add('opener long parch', spots('go-land', 'Site isometric', [['Residency, two floors', 53, 47], ['Coconut, areca and mango grove', 21, 37], ['Kitchen garden and bananas', 38, 40], ['Paddy strips', 62, 20], ['Laterite wall and track', 66, 66]]),
+  head('Goa Artist Residency', 'A house for artists on a planted plot in Goa. The rooms wrap a court that is open to the sky, so daylight reaches the middle of both floors, and a deep verandah shades the outside.'),
+  data([['Type', 'Residential, Space Design Studio, Semester 4']]));
+
+add('parch brim', head('Four sides', 'Tall timber louvres screen the front and rear. The two sides open onto a railed verandah.'),
+  swap('go-front', 'Front elevation, 1:50', 'go-rear', 'Rear elevation, 1:50', 'See the front', 'See the rear'), swap('go-left', 'Left side elevation, 1:50', 'go-right', 'Right side elevation, 1:50', 'See the left side', 'See the right side'));
+
+/* the sun pages are each drawn on one canvas by magazine.js */
+{ const day = a => `<label class="range"><span>Morning</span><input type="range" class="day" min="0" max="100" step=".5" value="36" aria-label="${a}"><span>Night</span></label>`, scene = (k, t) => `<canvas class="light" data-scene="${k}" role="img" aria-label="${t}"></canvas>`;
+  const names = [[60, [['Residency', 32], ['Agro museum', 86], ['Building under construction', 138], ['Cowshed museum', 167]]], [101, [['Residency', 169], ['Existing guest houses', 14], ['Agro museum', 84], ['Café', 153]]]].map(([at, list]) => `<div class="land" style="top:${at}cqw">${list.map(([t, x], i) => `<span class="${i ? '' : 'us'}" style="left:${x}cqw">${t}</span>`).join('')}</div>`).join('');
+  add('site', scene('land', 'Site sectional elevations'), names, head('One day on the land', 'Move the sun. Both site sections run across the two pages.'), day('Move the sun across the site'));
+  add('site', scene('land', 'Site sectional elevations'), names, day('Move the sun across the site'));
+  add('site inside', scene('house', 'Section B-B'), head('Light in the house', 'Move the sun and watch the light travel through the open court.'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house'));
+  add('site inside', scene('house', 'Section B-B'), '<p class="hour"><b></b><span></span></p>', day('Move the sun through the house')); }
+
+add('parch lifts', head('Floor by floor', 'Move the slider to lift off the roof, then the first floor.'),
+  `<div class="house"><img src="${src('go-x-gf')}" alt="Ground floor, seen from above" draggable="false"><img class="ff" src="${src('go-x-ff')}" alt="First floor" draggable="false"><img class="rf" src="${src('go-x-rf')}" alt="Roof" draggable="false"></div>`,
+  `<ol class="tiers"><li>Roof</li><li>First floor</li><li>Ground floor</li></ol>`,
+  `<label class="range"><span>House</span><input type="range" id="lift" min="0" max="100" value="0" aria-label="Lift the roof and the first floor off the house"><span>Floors</span></label>`);
+add('parch', head('Plans'),
+  `<figure class="fig swap plans" style="--r:${ratio('go-gf')}"><div class="zoom">${img('go-gf', 'Ground floor plan', 'b')}${img('go-ff', 'First floor plan', 'a')}</div>
+  <figcaption><span class="is-b">Ground floor plan, 1:50</span><span class="is-a">First floor plan, 1:50</span><button class="chip" data-swap="Show ground floor|Show first floor" aria-pressed="false">Show first floor</button></figcaption></figure>`,
+  '<p>Living, dining and the studio open onto the skylit court. Upstairs, two bedrooms, a living room and an open terrace look over the void.</p>');
+add('parch brim', head('Sections', 'Both sections pass through the open court.'), fig('go-sa', 'Section A-A, 1:50'), fig('go-sb', 'Section B-B, 1:50'));
+add('parch', head('Roof', 'Mangalore tiles on four slopes, falling away from one opening to the sky.'), fig('go-roof', 'Roof plan, 1:75'));
+
+/* ---------- 13–18  Internship ---------- */
+add('opener navy lined', photo('in-plan', ''),
+  head('Internship', 'I interned at Sukriti Kanoria Design Studio in Kolkata, working on apartment renovations and a commercial jewellery store. The main project was this private home.'),
+  data([['Size', '32.8 m long'], ['Layout', 'Two wings around a stair and lift']]));
+
+add('build', head('Exploded isometric', 'The floor stays still and each layer settles onto it.'),
+  `<div class="film"><video muted playsinline preload="none" poster="${src('in-build0')}" data-film="assets/img/in-build.mp4" aria-label="Exploded isometric of the apartment coming together"></video></div>
+  <ol class="layers">${FLOOR.map(([t, d, at]) => `<li><button data-at="${at}"><b>${t}</b>${d}</button></li>`).join('')}</ol>
+  <label class="range"><button class="chip" data-play>Play</button><input type="range" id="drop" min="0" max="100" step=".1" value="0" aria-label="Settle the layers onto the floor"></label>`);
+
+add('half parch', head('Family wing'), finder('w'));
+add('half parch', head('Living wing'), finder('e'));
+
+add('half dusk', head('Coming home', 'Choose a room. The person walks there, the door opens, and the lights come on.'), walk('w'));
+add('half dusk', `<header class="board"><button class="chip" data-tour aria-pressed="false">Walk the whole home</button><button class="chip plain" data-off>Lights off</button><p><output class="say" aria-live="polite"></output></p></header>`, walk('e'));
+
+/* ---------- 19–28  Youth Centre ---------- */
+add('opener navy', photo('rn-landing', '', 1),
+  head('Youth Centre', 'The Ahmedabad Management Association is reworked as a place for young people to make, learn and perform. The concrete structure, auditorium and garden stay. New rooms are set along one central corridor, divided by glass and translucent polycarbonate so that the work inside stays visible.'),
+  data([['Type', 'Adaptive reuse, Space Design Studio, Semester 5'], ['Location', 'Ahmedabad'], ['Team', 'Khushi Vijay and Vidya Gadhvi']]));
+
+add('sky', head('Existing building', 'A long two-storey block between a road and a planted garden, with deep window grids and round openings.'),
+  fig('yc-site', 'Site axonometric'),
+  strips([['ph-facade', 'Garden façade'], ['ph-window', 'Library window'], ['ph-stair', 'Stair and lightwell'], ['ph-screen', 'Entrance screen'], ['ph-audi', 'Auditorium'], ['ph-garden', 'Garden']].map(([n, t]) => [img(n, t), t])));
+
+add('side', head('Building assembly'),
+  `<div class="beside"><ol>${['Roof and skylights', 'First-floor shell', 'Façade screens', 'First-floor fit-out', 'Ground-floor shell', 'Ground-floor fit-out', 'Auditorium seating'].map(t => `<li>${t}</li>`).join('')}</ol>${fig('yc-exploded', 'Exploded axonometric, 1:200')}</div>`);
+
+add('sand', head('Plans', 'One corridor links every room and ends at the auditorium. The raised fabrication lab takes the centre, so making is the first thing visitors pass.'),
+  `<figure class="fig swap" style="--r:${ratio('iso-ff')}"><div class="zoom">${img('iso-ff', 'First-floor isometric', 'b')}${img('iso-gf', 'Ground-floor isometric', 'a')}</div>
+  <figcaption><span class="is-b">First-floor isometric, 1:250</span><span class="is-a">Ground-floor isometric, 1:250</span><button class="chip" data-swap="Show first floor|Show ground floor" aria-pressed="false">Show ground floor</button></figcaption></figure>`,
+  fig('yc-plan', 'Ground floor on site'));
+
+add('walk sky', head('Long sections', 'Move the slider to walk through the building, from one end to the other.'),
+  ...[['yc-section', 'Perspective section A'], ['yc-section-b', 'Perspective section B']].map(([n, t]) => `<figure class="pass" style="--r:${ratio(n)}"><div>${img(n, t)}</div><figcaption>${t}</figcaption></figure>`),
+  `<label class="range"><span>Start</span><input type="range" min="0" max="100" value="12" data-var="--t" aria-label="Walk through the sections"><span>End</span></label>`);
+
+add('', head('Cross sections', 'The cross sections cut the central corridor, under the existing roof lights.'),
+  photo('rn-workshop', 'Workshop on the ground floor, looking into the fabrication lab'), row(fig('yc-tC', 'Transverse section C'), fig('yc-tD', 'Transverse section D')));
+
+add('sand', head('Digital fabrication lab', 'A glazed room on a raised platform, reached by five risers at each end. The platform is edged in ISMB150 steel beams.'),
+  fig('fab-plan', 'Plan, 1:50'), fig('fab-aa', 'Longitudinal section A-A, 1:50'),
+  key([['16,511', 'overall length, mm'], ['6,795', 'overall width, mm'], ['+750', 'platform level, mm'], ['2,950', 'height above it, mm']], 'four'));
+
+add('bleed', photo('rn-fablab', '', 1), head('Inside the lab', 'Benches, machines and storage are set out in two rows, so a group can work around each table.'),
+  fig('fab-bb', 'Longitudinal section B-B, 1:50'));
+
+const PAIRS = [['Garden side', 'Timber louvres and a lit workshop behind the glass', 'Deep window grids on the garden side'], ['Library', 'Reading tables and low shelves along the glazing', 'The library before'], ['Working rooms', 'Shared desks in the co-working space', 'A lecture hall with fixed rows']];
+add('compare', head('Before and after', 'Drag the line across the picture.'),
+  `<div class="pairs">${PAIRS.map(([t, a, b], i) => `<figure class="${i ? '' : 'on'}"><div class="cmp">${img('yc-b' + (i + 1), 'Existing: ' + b)}${img('yc-a' + (i + 1), 'Youth Centre: ' + a, 'new')}<i></i><b>Youth Centre</b><b>Existing</b><input type="range" min="0" max="100" value="50" data-var="--x" aria-label="Compare the Youth Centre with the existing building, ${t}"></div>
+  <figcaption><span>${a}</span><span>${b}</span></figcaption></figure>`).join('')}</div>`,
+  `<div class="names">${PAIRS.map(([t], i) => `<button data-pair="${i}" class="${i ? '' : 'on'}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`);
+const NEW = [['rn-display-l', 'Display and exhibition'], ['rn-connection-l', 'Workshop'], ['rn-bench-l', 'Fabrication lab bench'], ['rn-shelf-l', 'Material display'], ['rn-media-l', 'Media studio'], ['rn-library-l', 'Digital library']];
+add('rooms', head('New rooms', 'Choose a room to see it.'),
+  `<div class="gal"><div class="big">${NEW.map(([n, t], i) => `<figure class="${i ? '' : 'on'}"><div class="zoom">${img(n, t)}</div></figure>`).join('')}</div>
+  <div class="pick">${NEW.map(([n, t], i) => `<button data-pic="${i}" class="${i ? '' : 'on'}">${img(n)}<span>${t}</span></button>`).join('')}</div></div>`);
+
+/* ---------- 29–34  Restaurant ---------- */
+add('opener red', `<div class="panel">${fig('rs-under', '', 'The four ceiling systems from below')}</div>`,
+  head('Restaurant', 'Each part of the restaurant is defined by the ceiling above it.'),
+  data([['C1 Mirror coffer', 'Main dining, underside at +3150 mm'], ['C2, C3 Barrel vault', 'Library, conversation pit and private dining'], ['C4 Clip-in panel', 'Kitchen, finished at +2700 mm']]));
+
+add('compare over', head('Floor and ceiling', 'Drag the line across the plan to see what is above each room.'),
+  `<div class="cmp" style="--r:${ratio('rs-floor')}">${img('rs-floor', 'Furniture plan')}${img('rs-above', 'Reflected ceiling plan', 'new')}<i></i><b>Ceiling</b><b>Floor</b><input type="range" min="0" max="100" value="50" data-var="--x" aria-label="Compare the floor with the ceiling above it"></div>`,
+  fig('rs-kitchen', 'Section through the kitchen, left, and the library, right'));
+
+add('', head('Dining rooms', 'A walnut and glass screen divides the two rooms, and each side keeps its own ceiling.'), fig('rs-main', 'Section through the main dining room'),
+  `<div class="duo">${fig('rs-private', 'Section through the private dining room, facing the screen')}${data([['Posts', 'Walnut, 34 × 125 mm'], ['Sill rail', 'Walnut, 125 × 60 mm'], ['Glass', 'Fluted, toughened, 10 mm'], ['Channels', 'Galvanised, at base and head']])}</div>`);
+
+add('sand', head('Ceiling details'),
+  `<div class="dets">${[['1', 'C1 Mirror coffer', ['M8 GI threaded-rod hanger', 'GI primary and furring channel', '18 mm WBP ply backing', '6 mm bronze safety mirror', '150 × 200 mm walnut-veneered rib']], ['2', 'C2, C3 Barrel vault', ['M8 GI threaded-rod hanger', '50 mm mineral wool', '18 mm MDF former at 400 mm', '2 × 12 mm flexible gypsum', '120 × 290 mm walnut-veneered rib']], ['3', 'C4 Kitchen clip-in', ['M8 threaded rod at 1200 mm', 'GI primary channel at 1200 mm', 'Clip-in carrier at 600 mm', '0.7 mm aluminium panel', 'RAL 9010 finish']]]
+    .map(([n, t, l]) => `<div class="det">${fig('rs-d' + n, '', t + ', exploded')}<div><h3>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`).join('')}</div>`);
+
+add('pull', head('Ceiling assembly', 'Move the slider to bring the layers together.'),
+  `<div class="stack">${img('ex-base', 'Restaurant floor and walls')}${LAYERS.map(([n, t, d]) => `<img class="lay" data-drop="${d}" src="${src('ex-' + n)}" alt="${t}" draggable="false">`).join('')}
+  <ul>${LAYERS.map(([, t], i) => `<li style="top:${[8, 21, 34.6, 47.5, 59][i]}%">${t}</li>`).join('')}</ul></div>
+  <label class="range"><span>Assembled</span><input type="range" class="pull" min="0" max="100" value="100" aria-label="Pull the ceiling layers apart"><span>Exploded</span></label>`);
+
+add('', head('Lighting', 'Each room has its own fitting, placed on the ceiling grid.'), fig('rs-light', 'Light placement plan, 1:50'),
+  data([['Main dining', 'Opal downlights and pendants'], ['Library, private dining', 'Round downlights'], ['Kitchen', 'Rectangular downlights']]));
+
+/* ---------- 35–37  Résumé and back cover ----------
+   The phone number is kept out of this file because the repository is public; phone.js supplies it. */
+add('cv', head('Khushi Vijay', 'Speaks Hindi and English.'),
+  '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
+  '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'SketchUp', 'Rhino', 'Illustrator', 'Photoshop', 'Canva', 'Excel', 'Word', 'Sheets'].map(t => `<li>${t}</li>`).join('')}</ul>`,
+  '<h3>Contact</h3>', data([['Email', '<a href="mailto:khushi.v2110@gmail.com">khushi.v2110@gmail.com</a>'], ...(window.PHONE ? [['Phone', `<a href="tel:+91${PHONE}">${PHONE.slice(0, 5)} ${PHONE.slice(5)}</a>`]] : [])]));
+add('cv sky', '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Layout, lighting and electrical drawings, and isometrics.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]),
+  '<h3>College events</h3>', data([['Led', 'Vasant Panchami, IKSP, Run and Roast, student check-ins, hostel events'], ['Volunteered', 'TEDx, Bloom Love Aaj Kal, Janmashtami']]));
+
+add('back', '<p><b>Khushi Vijay</b><br>Interior Design Portfolio<br>2027</p>');
