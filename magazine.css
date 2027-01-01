@@ -143,6 +143,9 @@ polygon[data-room]{fill:rgb(34 60 85/0);stroke:transparent;stroke-width:5;cursor
 .long h2{font-size:9cqw}
 .parch .fig img{mix-blend-mode:normal}
 .half.parch .plan{margin-top:7cqw}.walk .names{gap:.9cqw}.in .walk .names button{font-size:2cqw;padding:.9cqw 1.4cqw}
+/* fashion communication */
+.pg.terracotta{background:#85301f;color:#fff;--rule:rgb(255 255 255/.34)}.terracotta h2{color:#fff}.tones{display:flex;list-style:none;margin:2cqw 0 0;padding:0}.tones li{flex:1;padding:3cqw 2.4cqw;font-size:2.1cqw;font-weight:600;color:#fff}
+.packs .big{background:#fff}.packs .big img{object-fit:contain}.packs .pick button{background:#fff}.packs .pick button.on{box-shadow:0 0 0 .5cqw var(--red)}
 /* the land across two pages, morning to night */
 .site .in{overflow:hidden}.pg.site{background:#d9e4ea;color:var(--ink)}
 .in>.land{position:absolute!important;left:0;width:200cqw;height:0}.right .in>.land{left:-100cqw}

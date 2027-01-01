@@ -86,7 +86,8 @@ const SECTIONS = [
   { id: 'internship', name: 'Internship', page: 13, stage: '#bfc6cb', tab: 1 },
   { id: 'youth-centre', name: 'Youth Centre', page: 19, stage: '#a9bbc7', tab: 1 },
   { id: 'restaurant', name: 'Restaurant', page: 29, stage: '#cdb6b2', tab: 1 },
-  { id: 'resume', name: 'Résumé', page: 37, stage: '#c9d4dc', tab: 1 },
+  { id: 'fashion', name: 'Fashion', page: 37, stage: '#d8c3ae', tab: 1 },
+  { id: 'resume', name: 'Résumé', page: 39, stage: '#c9d4dc', tab: 1 },
 ];
 
 const PAGES = [];
@@ -102,7 +103,7 @@ add('profile',
   `<ol class="when">${[[3, 'May', 'Goa Artist Residency'], [13, 'Summer', 'Internship'], [29, 'October', 'Restaurant'], [19, 'November', 'Youth Centre']].map(([p, m, t]) => `<li><button data-go="${p}"><b>${m} 2026</b><span>${t}</span></button></li>`).join('')}</ol>`,
   data([['Studying', 'Space Design, Semester 6'], ['Software', 'AutoCAD, SketchUp, Rhino, Illustrator, Photoshop, Canva']]));
 
-{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Résumé', 'Education, experience, software', '']];
+{ const list = [[3, 'Goa Artist Residency', 'Two-storey house around a skylit court', 'May 2026'], [13, 'Internship', 'Sukriti Kanoria Design Studio, Kolkata', 'Summer 2026'], [19, 'Youth Centre', 'Adaptive reuse, Ahmedabad', 'November 2026'], [29, 'Restaurant', 'Ceilings, services and assembly', 'October 2026'], [37, 'Fashion communication', 'RET, a perfume brand and its packaging', 'Minor'], [39, 'Résumé', 'Education, experience, software', '']];
 add('contents navy', head('Contents'),
   `<ol>${list.map(([p, t, d, w]) => `<li><button data-go="${p}"><b>${p}</b><span class="t">${t}<small>${d}</small></span><span class="w">${w}</span></button></li>`).join('')}</ol>`); }
 
@@ -211,13 +212,21 @@ add('bleed board', photo('rs-board', '', 1),
   head('Materials', 'Walnut and bronze are kept to the dining rooms. The kitchen uses wipeable aluminium and stainless steel.'),
   data([['Walnut', 'Coffer ribs, posts and vault ribs'], ['Bronze mirror', 'Main dining coffers'], ['Fluted glass', 'Screens between the rooms'], ['Gypsum', 'Curved in two layers for the vaults'], ['Aluminium', 'Clip-in panels over the kitchen']]));
 
-/* ---------- 37–39  Résumé and back cover ----------
+/* ---------- 37–38  Fashion communication ---------- */
+add('opener terracotta', photo('fc-ret', '', 1),
+  head('RET', 'A perfume brand about the feeling of home. The scents stay close to the skin, and the packaging is made to be kept.'),
+  data([['Minor', 'Fashion communication'], ['My work', 'Brand strategy, identity and packaging'], ['Tagline', 'Not worn. Lived in.'], ['Product visual', 'Made with an AI image tool']]),
+  '<ul class="tones"><li style="background:#6b4c37">Burnt Walnut</li><li style="background:#a8503f">Terracotta Bloom</li><li style="background:#d5b799;color:#2a1a12">Almond Veil</li></ul>');
+add('parch packs', head('One sheet, folded', 'The box comes from a single A3 sheet of recyclable board. It holds together with folds and interlocking flaps, without glue.'),
+  gallery([['fc-wrap', 'Outer wrap, with the logo on two flaps'], ['fc-net', 'The flat sheet, 417 × 344 mm'], ['fc-sleeve', 'The sleeve lifts away'], ['fc-open', 'The flaps open around the inner box'], ['fc-box', 'Closed']]));
+
+/* ---------- 39–41  Résumé and back cover ----------
    The phone number is kept out of this file because the repository is public; phone.js supplies it. */
 add('cv', head('Khushi Vijay', 'Space design student with a minor in fashion communication. Speaks Hindi and English.'),
   '<h3>Education</h3>', data([['2024–2028', '<b>Anant National University, Ahmedabad</b><br>Space Design, currently Semester 6. Minor in fashion communication.'], ['2010–2024', '<b>Ashok Hall Girls Higher Secondary School, Kolkata</b>']]),
   '<h3>Experience</h3>', data([['Summer 2026', '<b>Sukriti Kanoria Design Studio, Kolkata</b><br>Apartment renovations and a commercial jewellery store, including the layout, lighting and electrical drawings and isometrics for a private residence.'], ['Since Oct 2024', '<b>Resident Assistant, Food and Discipline</b><br>Link between residents and the university; monthly menus.'], ['2022–2023', '<b>Student Committee, event management</b><br>Coordination and communication for inter-school events.']]));
-add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.']]),
-  '<h3>College events</h3>', data([['Led', 'Vasant Panchami 2025 and 2026, IKSP 2025, Run and Roast 2025, student check-ins, hostel events'], ['Volunteered', 'TEDx 2025, Bloom Love Aaj Kal 2025, Janmashtami 2025']]),
+add('cv sky', '<h3>Projects</h3>', data([['Nov 2026', '<button class="link" data-go="19">Youth Centre, Ahmedabad</button>Adaptive reuse, with Vidya Gadhvi.'], ['Oct 2026', '<button class="link" data-go="29">Restaurant</button>Ceilings, services and assembly.'], ['May 2026', '<button class="link" data-go="3">Goa Artist Residency</button>Two-storey house around a skylit court.'], ['Minor', '<button class="link" data-go="37">RET, perfume brand and packaging</button>']]),
+  '<h3>College events, 2025–2026</h3>', data([['Led', 'Vasant Panchami, IKSP, Run and Roast, student check-ins, hostel events'], ['Volunteered', 'TEDx, Bloom Love Aaj Kal, Janmashtami']]),
   '<h3>Software</h3>', `<ul class="tags">${['AutoCAD', 'SketchUp', 'Rhino', 'Illustrator', 'Photoshop', 'Canva', 'Excel', 'Word', 'Sheets'].map(t => `<li>${t}</li>`).join('')}</ul>`,
   '<h3>Contact</h3>', data([['Email', '<a href="mailto:khushi.v2110@gmail.com">khushi.v2110@gmail.com</a>'], ...(window.PHONE ? [['Phone', `<a href="tel:+91${PHONE}">${PHONE.slice(0, 5)} ${PHONE.slice(5)}</a>`]] : [])]));
 
